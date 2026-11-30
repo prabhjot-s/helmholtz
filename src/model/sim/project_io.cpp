@@ -404,7 +404,10 @@ Project newProject(const DriverParams& d, BoxType t, int Nd, bool iso, const std
     case BoxType::Closed:
         closedAlignment(indexOf(alignment, kClosedAlignments, 9, 8), w, p.box); p.color = 0xff1f1f; break;
     case BoxType::Vented:
-        ventedAlignment(indexOf(alignment, kVentedAlignments, 5, 0), w, p.box); p.color = 0x14af14; break;
+        {   // 0x46af10: list position -> alignment id (QB3 0, BB4 1, C4 4, EBS3 2, EBS6 3)
+            static const int kId[5] = {0, 1, 4, 2, 3};
+            ventedAlignment(kId[indexOf(alignment, kVentedAlignments, 5, 0)], w, p.box);
+        } p.color = 0x14af14; break;
     case BoxType::BP4:
         bp4Alignment(indexOf(alignment, kBP4Alignments, 8, 0), w, p.box); p.color = 0x1f1fff; break;
     case BoxType::BP6:
