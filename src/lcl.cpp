@@ -26,6 +26,7 @@
 #include <QTabWidget>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <QPolygonF>
 
 static const char *kInfo = "lclInfo";
 
@@ -56,9 +57,13 @@ QColor lclColor(const QString &id, const QColor &fallback) {
     if (id == "clWindowText" || id == "clBtnText" || id == "clMenuText" || id == "clCaptionText") return pal.color(QPalette::WindowText);
     if (id == "clBtnShadow" || id == "clGrayText") return pal.color(QPalette::Mid);
     if (id == "clBtnHighlight" || id == "cl3DLight") return pal.color(QPalette::Light);
-    if (id == "clHighlight" || id == "clActiveCaption") return pal.color(QPalette::Highlight);
+    if (id == "clHighlight") return pal.color(QPalette::Highlight);
+    // Windows 10's clActiveCaption is a pale blue (#99B4D1) that reads badly on the Mac's light
+    // window; WinISD uses it only for section headings, so use the system link blue (readable in
+    // light and dark mode) for the same role.
+    if (id == "clActiveCaption") return pal.color(QPalette::Link);
     if (id == "clHighlightText") return pal.color(QPalette::HighlightedText);
-    if (id == "clInactiveCaption") return pal.color(QPalette::Disabled, QPalette::Highlight);
+    if (id == "clInactiveCaption") return pal.color(QPalette::PlaceholderText);
     if (id == "clInfoBk") return pal.color(QPalette::ToolTipBase);
     return fallback;
 }
@@ -91,6 +96,11 @@ void LclPanel::childEvent(QChildEvent *e) {
     QFrame::childEvent(e);
 }
 
+void LclPanel::showEvent(QShowEvent *e) {
+    QFrame::showEvent(e);
+    relayout();   // captions set by code after the form was built get fitted too
+}
+
 void LclPanel::resizeEvent(QResizeEvent *e) {
     QFrame::resizeEvent(e);
     relayout();
@@ -104,15 +114,75 @@ void LclPanel::paintEvent(QPaintEvent *e) {
     QFrame::paintEvent(e);
     if (!caption.isEmpty()) {
         QPainter p(this);
-        p.setFont(font());
+        QRect tr = contentsRect().adjusted(borderWidth + 1, 0, -borderWidth - 1, 0);
+        QFont f = font();
+        int px = f.pixelSize() > 0 ? f.pixelSize() : 11;
+        while (px > 10 && QFontMetrics(f).horizontalAdvance(caption) > tr.width()) f.setPixelSize(--px);
+        p.setFont(f);
         if (captionColor.isValid()) p.setPen(captionColor);
-        p.drawText(contentsRect().adjusted(borderWidth, 0, -borderWidth, 0), int(captionAlign) | Qt::AlignVCenter, caption);
+        p.drawText(tr, int(captionAlign) | Qt::AlignVCenter, QFontMetrics(f).elidedText(caption, Qt::ElideRight, tr.width()));
     }
 }
 
 // The LCL algorithm, reduced to what WinISD's forms use: aligned controls take their
 // side of the remaining client area in order (top, bottom, left, right, client);
 // the rest keep their design position, adjusted by their anchors.
+// Qt's macOS style draws a native rounded push button only at the system height (32 px with
+// its shadow margins); anything shorter becomes a square bevel. Centre a system-height button
+// on the original slot: the visible bezel then covers about the same 21-25 px band.
+static void nativeButtonHeight(QWidget *w) {
+    auto *b = qobject_cast<QPushButton *>(w);
+    if (!b) return;
+    int h = b->sizeHint().height();
+    QRect g = b->geometry();
+    if (g.height() >= h) return;
+    int extra = h - g.height();
+    b->setGeometry(g.adjusted(-2, -extra / 2, 2, extra - extra / 2));
+}
+
+// Labels were sized for 8-9 pt MS Sans Serif / Segoe UI; the Mac's font is wider. A label
+// whose text would run into the next control on its row (or out of its panel) gets a slightly
+// smaller font instead, so nothing overlaps or clips and the original layout stays.
+static void fitLabels(QWidget *panel, const QRect &client, const QList<QWidget *> &kids) {
+    for (QWidget *w : kids) {
+        auto *l = qobject_cast<QLabel *>(w);
+        if (!l || l->wordWrap() || l->isHidden() || l->text().isEmpty() || !l->pixmap().isNull()) continue;
+        QRect g = l->geometry();
+        int limit = client.right();
+        for (QWidget *o : kids) {
+            if (o == w || o->isHidden()) continue;
+            QRect og = o->geometry();
+            if (og.left() >= g.left() + 4 && og.top() < g.bottom() - 2 && og.bottom() > g.top() + 2) limit = qMin(limit, og.left() - 3);
+        }
+        QFont base = l->property("lclBaseFont").isValid() ? l->property("lclBaseFont").value<QFont>() : l->font();
+        l->setProperty("lclBaseFont", base);
+        QFont f = base;
+        int avail = limit - g.left() + 1;
+        int px = f.pixelSize() > 0 ? f.pixelSize() : 11;
+        while (px > 10 && QFontMetrics(f).horizontalAdvance(l->text()) > avail) f.setPixelSize(--px);
+        if (f != l->font()) l->setFont(f);
+        int need = QFontMetrics(f).horizontalAdvance(l->text()) + 1;
+        if (!(l->alignment() & (Qt::AlignRight | Qt::AlignHCenter)) && g.width() < need && g.left() + need - 1 <= limit)
+            l->resize(need, g.height());
+    }
+    // Drop-down lists: the Mac's combo needs room for its arrow button; widen into free space
+    // on the right (never over another control) so the selected item is not cut off.
+    for (QWidget *w : kids) {
+        auto *cb = qobject_cast<QComboBox *>(w);
+        if (!cb || cb->isHidden() || cb->isEditable()) continue;
+        QRect g = cb->geometry();
+        int limit = client.right();
+        for (QWidget *o : kids) {
+            if (o == w || o->isHidden()) continue;
+            QRect og = o->geometry();
+            if (og.left() >= g.right() - 2 && og.top() < g.bottom() - 2 && og.bottom() > g.top() + 2) limit = qMin(limit, og.left() - 3);
+        }
+        int want = cb->sizeHint().width();
+        if (g.width() < want) cb->resize(qMin(want, limit - g.left() + 1), g.height());
+    }
+    Q_UNUSED(panel);
+}
+
 void LclPanel::relayout() {
     QRect cr = contentsRect().adjusted(borderWidth, borderWidth, -borderWidth, -borderWidth);
     QSize design = designClient.isValid() ? designClient : cr.size();
@@ -168,6 +238,8 @@ void LclPanel::relayout() {
     take("alLeft");
     take("alRight");
     take("alClient");
+    for (QWidget *w : kids)
+        if (lclInfo(w)->align != "alNone" && !lclInfo(w)->align.isEmpty()) nativeButtonHeight(w);
 
     if (toolbar) {
         // TToolBar: unaligned buttons flow left to right in design order, ButtonHeight tall.
@@ -215,7 +287,9 @@ void LclPanel::relayout() {
         }
         if (qobject_cast<QCheckBox *>(w) || qobject_cast<QRadioButton *>(w)) wd = qMax(wd, w->sizeHint().width());
         w->setGeometry(cr.left() + x, cr.top() + y, wd, h);
+        nativeButtonHeight(w);
     }
+    fitLabels(this, cr, kids);
 }
 
 // ---------------------------------------------------------------- small widgets
@@ -494,6 +568,22 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
         childParent = inner;
     } else if (cls == "TPageControl") {
         auto *t = new QTabWidget(parent);
+        // When code hides the tab bar (ShowTabs := False) the page control is just a stack of
+        // panels: drop the Mac's rounded pane so the pages sit on the window like in WinISD.
+        struct TabBarWatch : QObject {
+            QTabWidget *tw;
+            explicit TabBarWatch(QTabWidget *t) : QObject(t), tw(t) {}
+            bool eventFilter(QObject *, QEvent *e) override {
+                if (e->type() == QEvent::Hide || e->type() == QEvent::Show) {
+                    bool hidden = e->type() == QEvent::Hide;
+                    tw->setDocumentMode(hidden);
+                    tw->setStyleSheet(hidden ? "QTabWidget::pane { border: 0; margin: 0; padding: 0; }"
+                                             : "QTabWidget::tab-bar { alignment: left; }");
+                }
+                return false;
+            }
+        };
+        t->tabBar()->installEventFilter(new TabBarWatch(t));
         t->setDocumentMode(false);
         t->setUsesScrollButtons(true);
         t->setElideMode(Qt::ElideNone);
@@ -558,7 +648,7 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
         if (n->b("Default", false)) b->setDefault(true);
         w = b;
     } else if (cls == "TSpeedButton") {
-        auto *b = new QToolButton(parent);
+        auto *b = new LclToolButton(parent);
         b->setText(n->s("Caption"));
         if (n->has("Glyph.Data")) {
             QPixmap g = glyph(n->s("Glyph.Data"));
@@ -568,6 +658,8 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
                               : b->text().isEmpty() ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon);
         if (n->s("Layout") == "blGlyphRight") b->setLayoutDirection(Qt::RightToLeft);
         b->setAutoRaise(n->b("Flat", false));
+        b->flat = n->b("Flat", false);
+        b->setIconSize(QSize(16, 16));
         int gi = n->i("GroupIndex");
         if (gi) {
             b->setCheckable(true);
@@ -576,7 +668,8 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
         }
         w = b;
     } else if (cls == "TToolButton") {
-        auto *b = new QToolButton(parent);
+        auto *b = new LclToolButton(parent);
+        b->flat = true;
         QString st = n->s("Style", "tbsButton");
         if (st == "tbsDivider" || st == "tbsSeparator") {
             auto *sep = new QFrame(parent);
@@ -727,5 +820,129 @@ void LclForm::finish(LfmNode *n) {
         auto key = qMakePair<QObject *, int>(b->parent(), b->property("groupIndex").toInt());
         if (!groups.contains(key)) { groups[key] = new QButtonGroup(b->parent()); groups[key]->setExclusive(true); }
         groups[key]->addButton(b);
+    }
+}
+
+// ---------------------------------------------------------------- LclToolButton
+
+LclToolButton::LclToolButton(QWidget *parent) : QToolButton(parent) {
+    setAttribute(Qt::WA_Hover);
+    setFocusPolicy(Qt::TabFocus);
+}
+
+QSize LclToolButton::sizeHint() const {
+    QFontMetrics fm(font());
+    QString t = toolButtonStyle() == Qt::ToolButtonIconOnly ? QString() : text();
+    t.remove('&');
+    int w = 10, h = qMax(fm.height() + 8, 22);
+    if (!icon().isNull() && toolButtonStyle() != Qt::ToolButtonTextOnly) {
+        w += iconSize().width();
+        h = qMax(h, iconSize().height() + 4);
+        if (!t.isEmpty()) w += 4;
+    }
+    if (!t.isEmpty()) w += fm.horizontalAdvance(t) + 2;
+    if (menu() && popupMode() != QToolButton::DelayedPopup) w += 16;
+    return QSize(w, h);
+}
+
+bool LclToolButton::event(QEvent *e) {
+    if (e->type() == QEvent::HoverEnter || e->type() == QEvent::HoverLeave) update();
+    return QToolButton::event(e);
+}
+
+void LclToolButton::paintEvent(QPaintEvent *) {
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QPalette &pal = palette();
+    const bool dark = pal.color(QPalette::Window).lightness() < 128;
+    const bool on = isEnabled();
+    const bool hover = on && underMouse();
+    const bool down = isDown();
+    const bool checked = isChecked();
+    QRectF r = QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5);
+    QColor accent = pal.color(QPalette::Highlight);
+
+    QColor face, edge;
+    if (checked) {
+        face = accent;
+        face.setAlpha(dark ? 90 : 46);
+        edge = accent;
+        edge.setAlpha(dark ? 200 : 150);
+    } else if (!flat) {
+        face = dark ? QColor(255, 255, 255, 26) : QColor(255, 255, 255);
+        edge = dark ? QColor(255, 255, 255, 40) : QColor(0, 0, 0, 38);
+    }
+    if (down) face = dark ? QColor(255, 255, 255, 60) : QColor(0, 0, 0, 30);
+    else if (hover && !checked) face = flat ? (dark ? QColor(255, 255, 255, 30) : QColor(0, 0, 0, 16))
+                                            : (dark ? QColor(255, 255, 255, 40) : QColor(246, 246, 246));
+    if (face.isValid() || edge.isValid()) {
+        p.setPen(edge.isValid() ? QPen(edge, 1) : Qt::NoPen);
+        p.setBrush(face.isValid() ? face : Qt::transparent);
+        p.drawRoundedRect(r, 5, 5);
+        if (!flat && !checked && !down && !dark) {   // soft drop shadow line like NSButton
+            p.setPen(QColor(0, 0, 0, 22));
+            p.drawLine(QPointF(r.left() + 4, r.bottom() + 0.8), QPointF(r.right() - 4, r.bottom() + 0.8));
+        }
+    }
+
+    // drop-down part
+    QRect content = rect().adjusted(3, 1, -3, -1);
+    const bool split = menu() && popupMode() == QToolButton::MenuButtonPopup;
+    const bool arrow = menu() && popupMode() != QToolButton::DelayedPopup;
+    if (arrow) {
+        int aw = 12;
+        QRect ar(content.right() - aw + 1, content.top(), aw, content.height());
+        if (split) {
+            p.setPen(edge.isValid() ? edge : QColor(0, 0, 0, 40));
+            p.drawLine(QPointF(ar.left() - 1.5, r.top() + 5), QPointF(ar.left() - 1.5, r.bottom() - 5));
+        }
+        QColor ac = pal.color(on ? QPalette::Active : QPalette::Disabled, QPalette::ButtonText);
+        p.setPen(QPen(ac, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        QPointF c = QRectF(ar).center() + QPointF(0, 1);
+        p.drawPolyline(QPolygonF({c + QPointF(-3, -1.5), c + QPointF(0, 1.5), c + QPointF(3, -1.5)}));
+        content.setRight(ar.left() - 3);
+    }
+
+    // icon and text
+    QIcon::Mode mode = !on ? QIcon::Disabled : QIcon::Normal;
+    QPixmap pm;
+    if (!icon().isNull() && toolButtonStyle() != Qt::ToolButtonTextOnly) {
+        QSize is = iconSize();
+        if (is.height() > content.height() - 2) is.scale(content.width(), content.height() - 2, Qt::KeepAspectRatio);
+        pm = icon().pixmap(is, devicePixelRatioF(), mode);
+    }
+    QString t = toolButtonStyle() == Qt::ToolButtonIconOnly ? QString() : text();
+    t.remove('&');
+    QFontMetrics fm(font());
+    QColor tc = checked ? (dark ? QColor(255, 255, 255) : accent.darker(150)) : pal.color(on ? QPalette::Active : QPalette::Disabled, QPalette::ButtonText);
+    const qreal dpr = pm.isNull() ? 1 : pm.devicePixelRatio();
+    QSize ps = pm.isNull() ? QSize() : (QSizeF(pm.size()) / dpr).toSize();
+    int gap = (!pm.isNull() && !t.isEmpty()) ? 4 : 0;
+    int avail = content.width() - ps.width() - gap;
+    int full = t.isEmpty() ? 0 : fm.horizontalAdvance(t) + 1;
+    int tw = qMin(full, avail);
+    int total = ps.width() + gap + tw;
+    int x = content.left() + qMax(0, (content.width() - total) / 2);
+    bool glyphRight = layoutDirection() == Qt::RightToLeft;
+    p.setFont(font());
+    if (down && !checked) p.translate(0, 0.5);
+    auto drawText = [&](int at) {
+        p.setPen(tc);
+        p.drawText(QRect(at, content.top(), qMax(tw, full), content.height()), Qt::AlignVCenter | Qt::AlignLeft,
+                   full <= avail ? t : fm.elidedText(t, Qt::ElideRight, tw));
+    };
+    if (glyphRight) {
+        if (tw) drawText(x);
+        if (!pm.isNull()) p.drawPixmap(x + tw + gap, content.top() + (content.height() - ps.height()) / 2, pm);
+    } else {
+        if (!pm.isNull()) p.drawPixmap(x, content.top() + (content.height() - ps.height()) / 2, pm);
+        if (tw) drawText(x + ps.width() + gap);
+    }
+    if (hasFocus() && focusPolicy() != Qt::NoFocus) {
+        QColor fr = accent;
+        fr.setAlpha(140);
+        p.setPen(QPen(fr, 2));
+        p.setBrush(Qt::NoBrush);
+        p.drawRoundedRect(r.adjusted(-0.5, -0.5, 0.5, 0.5), 6, 6);
     }
 }

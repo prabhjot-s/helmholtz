@@ -10,6 +10,7 @@
 #include <QMenu>
 #include <QPixmap>
 #include <QPointer>
+#include <QToolButton>
 #include <QWidget>
 #include <functional>
 
@@ -46,6 +47,7 @@ public:
     QSize sizeHint() const override;
 protected:
     void resizeEvent(QResizeEvent *) override;
+    void showEvent(QShowEvent *) override;
     void paintEvent(QPaintEvent *) override;
     void childEvent(QChildEvent *) override;
 };
@@ -58,6 +60,21 @@ public:
     QColor brush = Qt::white, pen = Qt::black;
 protected:
     void paintEvent(QPaintEvent *) override;
+};
+
+// TSpeedButton / TToolButton drawn the Mac way: Qt's macOS style turns a QToolButton that is
+// not the system height into a square "bevel" button, which looked like Windows 98. These
+// paint a rounded, native-coloured button at any size (hover, pressed, checked, disabled,
+// drop-down arrow), keeping the original geometry.
+class LclToolButton : public QToolButton {
+    Q_OBJECT
+public:
+    explicit LclToolButton(QWidget *parent = nullptr);
+    bool flat = false;        // TSpeedButton.Flat / toolbar button: no face until hovered
+    QSize sizeHint() const override;
+protected:
+    void paintEvent(QPaintEvent *) override;
+    bool event(QEvent *e) override;
 };
 
 // TPaintBox: painting is delegated to the owner.
