@@ -143,6 +143,9 @@ void show(QWidget *parent) {
         prog->installEventFilter(new Click(prog));
         // lblAuthor Font.Color clInactiveCaption
         if (auto *a = form->w<QLabel>("lblAuthor")) {
+            // Caption #194#169: UTF-8 bytes of the copyright sign, which src/lfm.cpp reads as two
+            // Latin-1 characters; decode them as UTF-8.
+            a->setText(QString::fromUtf8(a->text().toLatin1()));
             QPalette p = a->palette();
             p.setColor(QPalette::WindowText, lclColor("clInactiveCaption", QColor(191, 205, 219)));
             a->setPalette(p);
