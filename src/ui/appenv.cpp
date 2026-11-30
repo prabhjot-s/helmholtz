@@ -1,5 +1,6 @@
 #include "appenv.h"
 #include "unithelper.h"
+#include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -27,5 +28,15 @@ void AppEnv::init() {
         }
     }
     userName = qEnvironmentVariable("USER");
+    settings.initPaths(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation), QCoreApplication::applicationDirPath());
+    settings.UserName = userName;
+    settings.load();
+    applySettings();
     wisd::loadUnitIndex(settingsDir);
+}
+
+void AppEnv::applySettings() {
+    air.tempK = settings.Env.Temperature;
+    air.pressure = settings.Env.AirPressure;
+    air.humidity = settings.Env.Humidy;
 }

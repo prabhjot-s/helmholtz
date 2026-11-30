@@ -3,6 +3,7 @@
 #include "ui/appenv.h"
 #include "testhooks.h"
 #include "ui/drivereditor.h"
+#include "ui/projectdoc.h"
 #include <QDir>
 #include <QApplication>
 #include <QTabWidget>
@@ -74,6 +75,21 @@ int main(int argc, char **argv) {
 
     MainWindow w;
     w.show();
+    // WINISD_TEST_PROJECT=<file.wdr>[;boxtype]: start with a new project for that driver
+    // (box type number as in sim.h, default 1 = vented); WINISD_PLOT=<tag> picks the graph.
+    QString tp = qEnvironmentVariable("WINISD_TEST_PROJECT");
+    if (!tp.isEmpty()) {
+        auto op = std::make_unique<OpenProject>();
+        op->driver.loadWdr(QDir(tp.section(';', 0, 0)).absolutePath().toStdString(), AppEnv::get().air);
+        op->syncDriver();
+        int bt = tp.contains(';') ? tp.section(';', 1, 1).toInt() : 1;
+        op->p = wisd::newProject(op->p.driver, wisd::BoxType(bt), 1, false);
+        op->p.name = "Test";
+        op->p.color = 0x0000c0;
+        Projects::get().add(std::move(op));
+    }
+    for (const QString &a : app.arguments().mid(1))
+        if (a.endsWith(".wpr", Qt::CaseInsensitive)) w.openProject(a);   // command line (FormCreate)
     shotAndQuit(&w);
     return app.exec();
 }

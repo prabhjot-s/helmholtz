@@ -18,3 +18,11 @@ set_target_properties(WinISD PROPERTIES
     MACOSX_BUNDLE_ICON_FILE winisd.icns)
 set_source_files_properties(assets/winisd.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 target_sources(WinISD PRIVATE assets/winisd.icns)
+
+# WinISD's help (opened from the Help menu) inside the bundle: Contents/Resources/help
+file(GLOB_RECURSE HELP_FILES RELATIVE ${CMAKE_SOURCE_DIR}/assets assets/help/*)
+foreach(f ${HELP_FILES})
+    get_filename_component(d ${f} DIRECTORY)
+    set_source_files_properties(assets/${f} PROPERTIES MACOSX_PACKAGE_LOCATION Resources/${d})
+    target_sources(WinISD PRIVATE assets/${f})
+endforeach()

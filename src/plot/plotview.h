@@ -17,7 +17,7 @@ class QPainter;
 namespace wisd {
 
 // Plot type ids = popPlotType menu Tags (TfrmMain.lfm) = TPlotHelper+0x10.
-enum PlotType : int {
+enum PlotTypeTag : int {  // (named PlotTypeTag: sim.h has the model-side PlotType)
     PT_TFMagnitude = 1, PT_SPL = 2, PT_GroupDelay = 3, PT_TFPhase = 4, PT_Excursion = 5,
     PT_Impedance = 6, PT_MaxPower = 7, PT_ImpedancePhase = 8, PT_RearPortVelocity = 9,
     PT_FrontPortVelocity = 10, PT_RearPortGain = 11, PT_FrontPortGain = 12, PT_TFMagnitudePR = 13,
