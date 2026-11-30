@@ -167,8 +167,18 @@ void show(QWidget *parent) {
         // 0x449130 FormShow
         const QString appDir = QCoreApplication::applicationDirPath() + "/";     // Settings.AppDir (+0x10)
         const QString dataDir = AppEnv::get().root + "/";                          // Settings.DataDir (+0x14)
-        form->w<QLabel>("lblDataPath")->setText("All Users: " + appDir);
-        form->w<QLabel>("lblSettingsPath")->setText("Current User: " + dataDir);
+        // Mac paths are much longer than the Windows ones the labels were sized for: elide the
+        // middle so the text stops before the buttons; the full path is in the tooltip.
+        auto setPath = [form](const char *name, const QString &caption, const QString &path) {
+            QLabel *l = form->w<QLabel>(name);
+            QString full = caption + QDir::toNativeSeparators(path);
+            QWidget *btn = form->root()->findChild<QWidget *>("TBXButton2");
+            int avail = (btn ? btn->geometry().left() : form->root()->width()) - l->geometry().left() - 6;
+            l->setText(QFontMetrics(l->font()).elidedText(full, Qt::ElideMiddle, qMax(80, avail)));
+            l->setToolTip(full);
+        };
+        setPath("lblDataPath", "All Users: ", appDir);
+        setPath("lblSettingsPath", "Current User: ", dataDir);
         for (const char *n : {"lblDataPath", "lblSettingsPath"}) form->w<QLabel>(n)->adjustSize();   // AutoSize
         prog->setText(QString("WinISD ") + kVersion);
         prog->adjustSize();

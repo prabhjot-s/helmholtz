@@ -26,3 +26,7 @@ foreach(f ${HELP_FILES})
     set_source_files_properties(assets/${f} PROPERTIES MACOSX_PACKAGE_LOCATION Resources/${d})
     target_sources(WinISD PRIVATE assets/${f})
 endforeach()
+
+# WinISD's forms use fixed light colours (white graph, grey panels): keep the app in the light
+# appearance so dark mode does not mix dark controls with them. Also registers .wpr files.
+set_target_properties(WinISD PROPERTIES MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/assets/Info.plist.in)
