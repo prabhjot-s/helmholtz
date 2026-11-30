@@ -134,7 +134,7 @@ void DriverEditor::save() {
         for (QChar &c : name)
             if (QString("\"*/:<>?\\|").contains(c)) c = '_';   // 0x4507a0
         QString fn = QFileDialog::getSaveFileName(m_form->root(), "Save driver", AppEnv::get().driversDir + "/" + name,
-                                                  "WinISD driver file [*.wdr] (*.wdr)");
+                                                  "Driver file [*.wdr] (*.wdr)");
         if (fn.isEmpty()) return;
         fromEdits();
         if (!m_work.saveWdr(fn.toStdString())) {
@@ -154,7 +154,7 @@ void DriverEditor::save() {
 // 0x44a6a0
 void DriverEditor::load() {
     QString fn = QFileDialog::getOpenFileName(m_form->root(), "Select driver to load", AppEnv::get().driversDir,
-                                              "WinISD driver file [*.wdr] (*.wdr)");
+                                              "Driver file [*.wdr] (*.wdr)");
     if (fn.isEmpty()) return;
     Driver d(AppEnv::get().air);
     if (!d.loadWdr(fn.toStdString(), AppEnv::get().air)) return;

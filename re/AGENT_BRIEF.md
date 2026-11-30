@@ -21,7 +21,7 @@ from the original forms; your job is one subsystem's behaviour.
 - `assets/drivers/*.wdr` (driver files, INI, comma decimals), `assets/settings/unitindex*.dat`,
   `assets/help/` (WinISD's own help with equivalent-circuit pages and screenshots),
   `re/versions.txt` (changelog), the original exe: `re/../` not copied - use
-  `/private/tmp/claude-501/-Users-prabhjotsingh--claude-spares-spare-dJ8NEB/1174d1e3-524f-4fba-9e43-d0306de558c6/scratchpad/winisd-in/winisd.exe`
+  `<scratchpad>/winisd-in/winisd.exe`
   (read-only; `python3 -I tools/resolve.py <exe> <in.c> <out.c>` resolves constants in any
   decompiled excerpt you produce).
 - Ghidra project for re-decompiling or reading raw bytes/asm if a function decompiled badly:

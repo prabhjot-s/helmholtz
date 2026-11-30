@@ -26,7 +26,7 @@ void Settings::initPaths(const QString &documentsDir, const QString &appDir, boo
 {
     auto withSep = [](QString s) { if (!s.endsWith('/')) s += '/'; return s; };
     AppDir = withSep(appDir);
-    DataDir = withSep(documentsDir) + QStringLiteral("WinISD/");
+    DataDir = withSep(documentsDir) + QStringLiteral("Helmholtz/");
     ProjectsDir = DataDir + QStringLiteral("projects/");
     DriversDir = DataDir + QStringLiteral("drivers/");
     SettingsDir = DataDir + QStringLiteral("settings/");

@@ -857,7 +857,7 @@ void ProjectFrame::openFilterEditor(Filter *f) {   // 0x45c830(editor, project)
     OpenProject *p = m_p;
     ed->markModified = [p] { Projects::get().touch(p, true); };
     ed->refresh = [this, p] { if (m_p == p) { fillFilters(); replot(); } };
-    ed->showMessage = [this](const QString &m) { QMessageBox::information(m_f->root(), "WinISD", m); };
+    ed->showMessage = [this](const QString &m) { QMessageBox::information(m_f->root(), "Helmholtz", m); };
     m_filterInfo = p->filterInfo();
     ed->open(&p->filters, f, &m_filterInfo);
 }

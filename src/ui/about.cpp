@@ -145,7 +145,7 @@ void show(QWidget *parent) {
         if (auto *a = form->w<QLabel>("lblAuthor")) {
             // Caption #194#169: UTF-8 bytes of the copyright sign, which src/lfm.cpp reads as two
             // Latin-1 characters; decode them as UTF-8.
-            a->setText(QString::fromUtf8(a->text().toLatin1()));
+            a->setText(QStringLiteral("Based on WinISD ") + kVersion + QStringLiteral(" \u00a9 Juha Hartikainen, Janne Ahonen"));
             QPalette p = a->palette();
             p.setColor(QPalette::WindowText, lclColor("clInactiveCaption", QColor(191, 205, 219)));
             a->setPalette(p);
@@ -180,7 +180,7 @@ void show(QWidget *parent) {
         setPath("lblDataPath", "All Users: ", appDir);
         setPath("lblSettingsPath", "Current User: ", dataDir);
         for (const char *n : {"lblDataPath", "lblSettingsPath"}) form->w<QLabel>(n)->adjustSize();   // AutoSize
-        prog->setText(QString("WinISD ") + kVersion);
+        prog->setText(QStringLiteral("Helmholtz " HELMHOLTZ_VERSION));
         prog->adjustSize();
         memo->clear();                                                              // Lines.Clear
         QString text;
@@ -189,6 +189,15 @@ void show(QWidget *parent) {
             if (file.open(QIODevice::ReadOnly)) { text = QString::fromLatin1(file.readAll()); break; }   // LoadFromFile
         }
         if (text.isNull()) text = QString::fromLatin1(kReadme);
+        text = QStringLiteral(
+            " Helmholtz " HELMHOLTZ_VERSION " for macOS\n"
+            " Loudspeaker enclosure designer.\n\n"
+            " A native macOS port of WinISD 0.7.0.950 by Juha Hartikainen and\n"
+            " Janne Ahonen (LinearTeam). The simulation, driver maths, file\n"
+            " formats and window layouts follow WinISD; all credit for them\n"
+            " goes to its authors. Helmholtz is not made or endorsed by\n"
+            " LinearTeam. WinISD's own readme follows.\n"
+            " ----------------------------------------------------------------\n\n") + text;
         memo->setPlainText(text);
     }
     // Position = poMainFormCenter

@@ -47,7 +47,7 @@ MainWindow::MainWindow() {
     m_main = new LclForm("TfrmMain", nullptr, this);
     QWidget *r = m_main->root();
     r->setParent(this);
-    setWindowTitle("WinISD " + versionNumber());
+    setWindowTitle(QStringLiteral("Helmholtz"));
     resize(r->size());
     setAcceptDrops(true);   // AllowDropFiles
 
@@ -97,7 +97,7 @@ MainWindow::MainWindow() {
     // 0x447660
     connect(m_main->action("actOpenProject"), &QAction::triggered, this, [this] {
         QString fn = QFileDialog::getOpenFileName(this, "Select project to open", AppEnv::get().projectsDir,
-                                                  "WinISD project files (*.wpr)");
+                                                  "Project files (*.wpr)");
         if (!fn.isEmpty()) openProject(fn);
     });
     // 0x447950
@@ -115,10 +115,10 @@ MainWindow::MainWindow() {
         if (!p) return;
         if (p->p.fileName.empty()) { m_main->action("actSaveProject")->trigger(); return; }
         QString fn = QFileDialog::getSaveFileName(this, "Save project...", AppEnv::get().projectsDir,
-                                                  "WinISD projects (*.wpr)");
+                                                  "Projects (*.wpr)");
         if (fn.isEmpty()) return;
         if (!fn.endsWith(".wpr", Qt::CaseInsensitive)) fn += ".wpr";
-        if (Projects::get().byPath(fn)) { QMessageBox::information(this, "WinISD", "Project with given name is already open!"); return; }
+        if (Projects::get().byPath(fn)) { QMessageBox::information(this, "Helmholtz", "Project with given name is already open!"); return; }
         p->save(fn);
         m_list->refresh();
         updateActions();
@@ -199,7 +199,7 @@ bool MainWindow::saveProject(OpenProject *p) {
     QString fn = p->path();
     if (fn.isEmpty()) {
         fn = QFileDialog::getSaveFileName(this, "Save project...", AppEnv::get().projectsDir + "/" + p->name() + ".wpr",
-                                          "WinISD projects (*.wpr)");
+                                          "Projects (*.wpr)");
         if (fn.isEmpty()) return false;
         if (!fn.endsWith(".wpr", Qt::CaseInsensitive)) fn += ".wpr";
     }
@@ -213,12 +213,12 @@ bool MainWindow::saveProject(OpenProject *p) {
 void MainWindow::openProject(const QString &path) {
     QString abs = QFileInfo(path).absoluteFilePath();
     if (Projects::get().byPath(abs)) {
-        QMessageBox::information(this, "WinISD", "Project is already opened!");
+        QMessageBox::information(this, "Helmholtz", "Project is already opened!");
         return;
     }
     auto p = std::make_unique<OpenProject>();
     if (!p->load(abs)) {
-        QMessageBox::warning(this, "WinISD", "Could not open " + abs);
+        QMessageBox::warning(this, "Helmholtz", "Could not open " + abs);
         return;
     }
     Projects::get().add(std::move(p));

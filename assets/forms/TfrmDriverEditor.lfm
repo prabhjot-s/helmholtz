@@ -1921,7 +1921,7 @@ object frmDriverEditor: TfrmDriverEditor
   object dlgSave: TSaveDialog
     Title = 'Save driver'
     DefaultExt = '.wdr'
-    Filter = 'WinISD driver file [*.wdr]|*.wdr'
+    Filter = 'Driver file [*.wdr]|*.wdr'
     Options = [ofOverwritePrompt, ofEnableSizing]
     left = 515
     top = 5
@@ -1929,7 +1929,7 @@ object frmDriverEditor: TfrmDriverEditor
   object dlgOpen: TOpenDialog
     Title = 'Select driver to load'
     DefaultExt = '.wdr'
-    Filter = 'WinISD driver file [*.wdr]|*.wdr'
+    Filter = 'Driver file [*.wdr]|*.wdr'
     left = 545
     top = 5
   end

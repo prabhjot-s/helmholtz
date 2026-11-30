@@ -5,7 +5,7 @@
 #include <QString>
 
 struct AppEnv {
-    QString root;          // ~/Library/Application Support/WinISD (the original: Documents\WinISD)
+    QString root;          // ~/Library/Application Support/Helmholtz (WinISD: Documents\WinISD)
     QString driversDir;    // +0x1c
     QString projectsDir;
     QString settingsDir;

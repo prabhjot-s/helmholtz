@@ -23,9 +23,9 @@ static void shotAndQuit(QWidget *w) {
 
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
-    app.setApplicationName("WinISD");
+    app.setApplicationName("Helmholtz");
     app.setOrganizationName("LinearTeam");
-    app.setWindowIcon(QIcon(":/images/MAINICON.png"));
+    app.setWindowIcon(QIcon(":/images/helmholtz.png"));
     QFont f = app.font();
     f.setPixelSize(11);  // SF at 11 px is about as wide as Segoe UI 9 pt, which the forms were laid out for
     app.setFont(f);

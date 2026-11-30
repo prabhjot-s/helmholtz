@@ -16,7 +16,7 @@
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>CFBundleDocumentTypes</key>
     <array><dict>
-        <key>CFBundleTypeName</key><string>WinISD project</string>
+        <key>CFBundleTypeName</key><string>Speaker enclosure project</string>
         <key>CFBundleTypeExtensions</key><array><string>wpr</string></array>
         <key>CFBundleTypeRole</key><string>Editor</string>
         <key>LSHandlerRank</key><string>Owner</string>

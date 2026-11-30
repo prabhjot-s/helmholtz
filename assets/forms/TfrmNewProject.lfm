@@ -720,7 +720,7 @@ object frmNewProject: TfrmNewProject
   object dlgOpen: TOpenDialog
     Title = 'Select driver to load'
     DefaultExt = '.wdr'
-    Filter = 'WinISD driver file [*.wdr]|*.wdr'
+    Filter = 'Driver file [*.wdr]|*.wdr'
     left = 184
     top = 392
   end

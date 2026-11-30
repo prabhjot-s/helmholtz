@@ -229,7 +229,7 @@ object frmMain: TfrmMain
   object dlgOpenProject: TOpenDialog
     Title = 'Select project to open'
     DefaultExt = '.wpr'
-    Filter = 'WinISD project files (*.wpr)|*.wpr'
+    Filter = 'Project files (*.wpr)|*.wpr'
     Options = [ofHideReadOnly, ofPathMustExist, ofFileMustExist, ofEnableSizing]
     left = 312
     top = 56
@@ -274,7 +274,7 @@ object frmMain: TfrmMain
       ShortCut = 16467
     end
     object actAbout: TAction
-      Caption = 'About WinISD'
+      Caption = 'About Helmholtz'
       Hint = 'About...'
       ImageIndex = 6
       OnExecute = actAboutExecute
@@ -304,7 +304,7 @@ object frmMain: TfrmMain
   object dlgSaveProject: TSaveDialog
     Title = 'Save project...'
     DefaultExt = '.wpr'
-    Filter = 'WinISD projects (*.wpr)|*.wpr'
+    Filter = 'Projects (*.wpr)|*.wpr'
     Options = [ofOverwritePrompt, ofPathMustExist, ofEnableSizing]
     left = 264
     top = 56

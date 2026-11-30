@@ -193,7 +193,7 @@ Wizard::Wizard() : f(new LclForm("TfrmNewProject", nullptr, this)), win(f->root(
     // 0x450210 SpeedButton1Click "Load": dlgOpen, load into the wizard's driver, then Next
     connect(w<QAbstractButton>("SpeedButton1"), &QAbstractButton::clicked, this, [this] {
         QString fn = QFileDialog::getOpenFileName(win, "Select driver to load", AppEnv::get().driversDir,
-                                                  "WinISD driver file [*.wdr] (*.wdr)");
+                                                  "Driver file [*.wdr] (*.wdr)");
         if (fn.isEmpty()) return;
         driver()->loadWdr(fn.toStdString(), AppEnv::get().air);
         driverLoaded();
@@ -421,7 +421,7 @@ void Wizard::next() {
         case 3: case 4: case 5:
             al->addItem("<None available>");
             al->setCurrentIndex(0);
-            info->setText("Current version of WinISD can't calculate alignments for chosen box-type");
+            info->setText("Current version of Helmholtz can't calculate alignments for chosen box-type");
             break;
         }
         if (boxType->currentIndex() <= 2) al->setCurrentIndex(sel);

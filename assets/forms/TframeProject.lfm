@@ -2292,7 +2292,7 @@ object frameProject: TframeProject
   object dlgSaveProject: TSaveDialog
     Title = 'Save project...'
     DefaultExt = '.wpr'
-    Filter = 'WinISD projects (*.wpr)|*.wpr'
+    Filter = 'Projects (*.wpr)|*.wpr'
     Options = [ofPathMustExist, ofFileMustExist]
     left = 675
     top = 10

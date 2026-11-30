@@ -97,7 +97,7 @@ object frmAbout: TfrmAbout
     Hint = 'Go to Linearteam web-site'
     Top = 16
     Width = 72
-    Caption = 'WinISD'
+    Caption = 'Helmholtz'
     Font.Height = -21
     Font.Name = 'Arial'
     Font.Quality = fqAntialiased

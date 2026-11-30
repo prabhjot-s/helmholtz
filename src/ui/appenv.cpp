@@ -2,6 +2,7 @@
 #include "unithelper.h"
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QDirIterator>
 #include <QFile>
 #include <QStandardPaths>
@@ -16,7 +17,10 @@ void AppEnv::init() {
     // synced by iCloud, which evicts the 1100 driver files and stalls reading them, so the data
     // lives in ~/Library/Application Support/WinISD instead (same drivers/projects/settings layout).
     const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
-    root = QDir(base).filePath("WinISD");
+    root = QDir(base).filePath("Helmholtz");
+    // earlier builds of this port used ~/Library/Application Support/WinISD: take it over once
+    const QString old = QDir(base).filePath("WinISD");
+    if (!QFileInfo::exists(root) && QFileInfo::exists(old)) QDir().rename(old, root);
     driversDir = root + "/drivers";
     projectsDir = root + "/projects";
     settingsDir = root + "/settings";
