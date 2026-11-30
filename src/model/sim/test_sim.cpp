@@ -58,8 +58,8 @@ int main(int argc, char** argv) {
     if (!loadDriverFile(path, d)) { std::printf("cannot read %s\n", path); return 1; }
     std::printf("Driver Fs=%g Qts=%g Qes=%g Qms=%g Vas=%g Re=%g BL=%g Sd=%g Xmax=%g Le=%g\n",
                 d.Fs, d.Qts, d.Qes, d.Qms, d.Vas, d.Re, d.BL, d.Sd, d.Xmax, d.Le);
-    std::printf("air: rho(293.15,101325,0.3)=%.5f c=%.3f\n", airDensity(293.15, 101325, 0.3),
-                speedOfSound(airDensity(293.15, 101325, 0.3), 101325));
+    std::printf("air: rho(293.15,101325,0.3)=%.5f c=%.3f\n", boxAirDensity(293.15, 101325, 0.3),
+                speedOfSound(boxAirDensity(293.15, 101325, 0.3), 101325));
 
     Project cl = newProject(d, BoxType::Closed, 1, false, "0.707 Max flat amplitude response");
     report(cl, "Closed, Qtc 0.707 alignment");
