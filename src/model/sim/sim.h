@@ -33,8 +33,8 @@ struct DriverParams {
 };
 
 // Air from temperature [K], pressure [Pa], relative humidity [0..1].
-double saturationVaporPressure(double T);           // 0x452a00
-double airDensity(double T, double p, double phi);  // 0x452ae0 (args in original order T,p,phi)
+// 0x452a00 / 0x452ae0 are in model/driver/air.cpp (saturationVaporPressure, airDensity(phi, p, T)).
+double boxAirDensity(double T, double p, double phi);  // 0x452ae0 with the original's argument order T,p,phi
 double speedOfSound(double rho, double p);          // 0x452b30 (340 if p==0 or rho<=0)
 
 // ---------------------------------------------------------------------------
@@ -218,6 +218,9 @@ private:
 std::vector<double> plotFrequencies(double fStart, double fEnd, int width);
 // Convenience: n log-spaced points from fStart to fEnd inclusive.
 std::vector<double> logFrequencies(double fStart, double fEnd, int n);
+
+// Reads the [Driver] section of a .wdr/.wpr file into DriverParams (test helper).
+bool loadDriverFile(const std::string& path, DriverParams& d);
 
 // Applies the box callback values to the box (0x466970 behaviour).
 void applyDerived(Project& p, const Derived& d);
