@@ -1,0 +1,117 @@
+
+ WinISD versions (versions.txt in program path)
+ Copyright (c) 1996-2016 Juha Hartikainen, Janne Ahonen.
+ - dates are in dd.mm.yyyy format
+ -------------------------------------------------------------
+#0.7.0.950 [29.10.2016] Juha Hartikainen / Janne Ahonen
+ - Fixed: Several UI glitches.
+ - Fixed: Crash in program startup if user had changed system
+     decimal separator setting after previous program start.
+ - Fixed: Changing driver placement (standard vs iso-barik)
+     didn't update placement picture
+ - Change: Removed obsoleted links from help-menu (twitter, etc)
+ - Change: Program startup should be now faster
+     (+removed splash screen)
+ - Change: Updated Lazarus to 1.6 & fpc-3.0.0
+
+#0.7.0.900 [24.11.2011] Juha Hartikainen / Janne Ahonen
+ - New: 'Next'-button is now default action in 'New Project'-
+     window (So you can advance by simply hitting enter-key)
+ - New: Added 'Copy project" functionality to Project Manager
+     window.
+ - Fixed: "Force flat response" normalization was incorrect for
+     ABC and BP6A enclosure types
+ - Fixed: Xmax limit was not updated on plot window when
+     switching between projects.
+ - Change: Updated Lazarus to 0.9.30.2 & fpc-2.4.4
+
+#0.7.0.821 [15.01.2011] Juha Hartikainen / Janne Ahonen
+ - New: Implemented Save As-functionality for projects
+ - New: Added raised cosine-type filter
+ - New: Added confirmation dialog when closing unsaved project
+ - New: Added confirmation dialog to program close if there is
+     unsaved projects
+ - New: New Project wizard asks now for Project name and
+     Description
+ - New: Very basic signal generator added
+ - New: Migrated old help file from WinISD 0.5x. It is mostly
+     outdated but still contains a lot of valuable information
+ - New: You can drag'n drop .wpr Project File to WinISD window
+     to open it
+ - New: Installer now registers .wpr (WinISD Project) files to
+     WinISD program (you can open them by doubleclicking from
+     Windows explorer)
+ - Change: Default line colors for different boxtypes are now
+     a bit darker
+ - Change: Plot line width is not anymore configurable. Line
+     width indicates if project is active or not
+ - Change: Changed couple window icons
+ - Change: Combined plot and options-tabs in project window,
+     moved plot color+line width under tab buttons
+ - Change: Same project can't be opened twice anymore
+ - Fixed: WinISD shortcut "start in" directories were pointing
+     to wrong location
+ - Fixed: Placement parameters in Project window didn't trigger
+     "Project Changed" event
+ - Fixed: Removed "Align" button from project window's box-tab,
+     it has not been implemented (at least yet)
+ - Fixed: Closed, BP4 and PR designs didn't show correctly
+     rear chamber resonance frequency (Fsc, Frc and Fh)
+ - Fixed: Changing plot color doesn't trigger
+     "project changed" event
+
+#0.7.0.809 [19.12.2010] Juha Hartikainen / Janne Ahonen
+ - Fixed: Not possible to change front chamber vent shape
+ - Fixed: Vent options disappearing when switching between
+   projects
+ - Fixed: Memoryleaks
+ - Fixed: Number of drivers and Standard/Iso-Barik-selections
+     do not function in Project-window
+ - Fixed: Sometimes it was not possible to load own driver
+     directly from New Project-window
+ - Fixed: When adding Linkwitz-filter Q0 and f0 were initially
+     zero. Now picks values from project (if closed-box)
+ - Change: Updated Lazarus to 0.9.29 beta svn 28716 & fpc-2.4.2
+
+#0.7.0.721 [6.7.2010] Juha Hartikainen / Janne Ahonen
+ - Change: Moved filter editing buttons to left (closer to list
+     items)
+ - Fixed: Project window now retains selected project page when
+     switching between projects
+ - Fixed: Crash on new project window
+ - Fixed: Crash on driver editor if user deleted c or roo value
+
+#0.7.0.700 [22.06.2010] Juha Hartikainen / Janne Ahonen
+- Change: Reworked project-window tab selection buttons
+- Change: Updated Lazarus to 0.9.28.3 beta svn 26118
+- Change: Turned on compiler optimizations (speeds up program)
+- Fixed: Driver editor lost status of entered parameters vs.
+    calculated parameters.
+- Fixed: Program didn't update driver selection box when adding
+    new drivers (restart was needed)
+- Fixed: Default metric units now closer to correct
+- Fixed: Many visual clitches
+- Fixed: Help/About menu text missing
+- Fixed: "partial graph"-bug in plot window
+
+#0.7.0.559 [11.06.2010] Juha Hartikainen / Janne Ahonen
+- New: new project window shows driver filename when you take
+    mouse over the filename
+- New: units defaults to metric in new installations
+- New: there is now button in options dialog to set default
+    metric units.
+- New: versions.txt to describe changes between versions
+- Change: UI changed to honor OS color-theme instead of forcing
+    white background and such
+- Change: Modified frequency/value display to take less space
+- Change: Plot type selection button shows also current plot type
+- Fixed: It was not possible to select 'Rear port-gain' plot type
+- Fixed: Rare crash on program shutdown
+- Fixed: (Project window) unit labels for Sound Velocity and
+    Air density
+- Fixed: degree symbols not visible in unit labels
+- Fixed: access violation in filter editor
+- Fixed: double-dot filename bug in driver editor/save
+ 
+#0.7.0.414 [08.06.2010] Juha Hartikainen / Janne Ahonen
+- First public release of 0.7.0 series
