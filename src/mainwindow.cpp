@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "ui/appenv.h"
+#include "ui/audioout.h"
 #include "ui/drivereditor.h"
 #include "ui/plotwindow.h"
 #include "ui/projectdoc.h"
@@ -65,6 +66,7 @@ MainWindow::MainWindow() {
         m_main->w<QLabel>("lblPlotValue")->setText(rd.valid ? rd.valueText : "-");
     };
     m_plot->onSignalFrequency = [this](double f) { m_list->setSignalFrequency(f); };
+    m_list->onSignal = [](bool on, double f) { SignalAudio::get().set(on, f); };
 
     for (QAction *a : {m_main->action("actOptions"), m_main->action("actOpenProject"), m_main->action("actNewProject"),
                        m_main->action("actDatabaseMaintenance"), m_main->action("actSaveProject"), m_main->action("actSaveAll"),

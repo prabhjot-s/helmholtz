@@ -9,7 +9,7 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
 list(FILTER APP_SOURCES EXCLUDE REGEX "/test_[^/]*\\.cpp$")
 qt_add_executable(WinISD MACOSX_BUNDLE ${APP_SOURCES} assets/assets.qrc)
-target_link_libraries(WinISD PRIVATE Qt6::Widgets)
+target_link_libraries(WinISD PRIVATE Qt6::Widgets "-framework AudioToolbox")
 set_target_properties(WinISD PROPERTIES
     MACOSX_BUNDLE_BUNDLE_NAME "WinISD"
     MACOSX_BUNDLE_GUI_IDENTIFIER "org.linearteam.winisd.mac"
