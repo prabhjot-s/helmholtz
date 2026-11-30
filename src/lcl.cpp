@@ -860,7 +860,7 @@ void LclToolButton::paintEvent(QPaintEvent *) {
     const bool down = isDown();
     const bool checked = isChecked();
     QRectF r = QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5);
-    QColor accent = pal.color(QPalette::Highlight);
+    QColor accent = pal.color(QPalette::Active, QPalette::Highlight);   // keep the selection readable in inactive windows
 
     QColor face, edge;
     if (checked) {
