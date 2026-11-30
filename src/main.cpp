@@ -1,6 +1,7 @@
 #include "lcl.h"
 #include "mainwindow.h"
 #include "ui/appenv.h"
+#include "testhooks.h"
 #include "ui/drivereditor.h"
 #include <QDir>
 #include <QApplication>
@@ -29,6 +30,16 @@ int main(int argc, char **argv) {
     app.setFont(f);
 
     AppEnv::get().init();
+
+    QString hook = qEnvironmentVariable("WINISD_TEST");
+    if (!hook.isEmpty()) {
+        auto fn = TestHooks::all().value(hook);
+        if (!fn) { qWarning("no test hook %s; have: %s", qPrintable(hook), qPrintable(QStringList(TestHooks::all().keys()).join(','))); return 2; }
+        QWidget *w = fn();
+        if (!w) return 0;
+        shotAndQuit(w);
+        return app.exec();
+    }
 
     // WINISD_TEST_DRIVER=<file.wdr>: open the driver editor on that driver (WINISD_TAB = page index)
     QString td = qEnvironmentVariable("WINISD_TEST_DRIVER");
