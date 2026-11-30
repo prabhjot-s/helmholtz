@@ -5,7 +5,7 @@
 #include <QString>
 
 struct AppEnv {
-    QString root;          // ~/Documents/WinISD (the installer's $DOCUMENTS\WinISD)
+    QString root;          // ~/Library/Application Support/WinISD (the original: Documents\WinISD)
     QString driversDir;    // +0x1c
     QString projectsDir;
     QString settingsDir;

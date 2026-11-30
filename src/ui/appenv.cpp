@@ -12,7 +12,11 @@ AppEnv &AppEnv::get() {
 }
 
 void AppEnv::init() {
-    root = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath("WinISD");
+    // The Windows original keeps its data in Documents\WinISD. On the Mac, Documents is often
+    // synced by iCloud, which evicts the 1100 driver files and stalls reading them, so the data
+    // lives in ~/Library/Application Support/WinISD instead (same drivers/projects/settings layout).
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    root = QDir(base).filePath("WinISD");
     driversDir = root + "/drivers";
     projectsDir = root + "/projects";
     settingsDir = root + "/settings";
@@ -28,7 +32,7 @@ void AppEnv::init() {
         }
     }
     userName = qEnvironmentVariable("USER");
-    settings.initPaths(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation), QCoreApplication::applicationDirPath());
+    settings.initPaths(base, QCoreApplication::applicationDirPath());
     settings.UserName = userName;
     settings.load();
     applySettings();
