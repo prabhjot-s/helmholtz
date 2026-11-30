@@ -1,6 +1,10 @@
 #include "lcl.h"
 #include "mainwindow.h"
+#include "ui/appenv.h"
+#include "ui/drivereditor.h"
+#include <QDir>
 #include <QApplication>
+#include <QTabWidget>
 #include <QTimer>
 
 // WINISD_FORM=<TfrmClass> shows one recovered form on its own (no behaviour);
@@ -23,6 +27,21 @@ int main(int argc, char **argv) {
     QFont f = app.font();
     f.setPixelSize(11);  // SF at 11 px is about as wide as Segoe UI 9 pt, which the forms were laid out for
     app.setFont(f);
+
+    AppEnv::get().init();
+
+    // WINISD_TEST_DRIVER=<file.wdr>: open the driver editor on that driver (WINISD_TAB = page index)
+    QString td = qEnvironmentVariable("WINISD_TEST_DRIVER");
+    if (!td.isEmpty()) {
+        static wisd::Driver d(AppEnv::get().air);
+        d.loadWdr(QDir(td).absolutePath().toStdString(), AppEnv::get().air);
+        DriverEditor::instance()->open(&d);
+        QWidget *w = QApplication::topLevelWidgets().value(0);
+        for (QWidget *t : QApplication::topLevelWidgets()) if (t->isVisible()) w = t;
+        if (auto *tabs = w->findChild<QTabWidget *>("pgDriverData")) tabs->setCurrentIndex(qEnvironmentVariableIntValue("WINISD_TAB"));
+        shotAndQuit(w);
+        return app.exec();
+    }
 
     QString only = qEnvironmentVariable("WINISD_FORM");
     if (!only.isEmpty()) {

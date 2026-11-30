@@ -67,7 +67,7 @@ int main(int argc, char **argv)
     CHECK(fpcFloatToStr(293.15) == "293.15" && fpcFloatToStr(1e-5) == "1E-5" && fpcFloatToStr(101325) == "101325");
 
     // air at defaults
-    double rho = airDensity(293.15, 101325, 0.3), cs = soundVelocity(101325, rho);
+    double rho = plotAirDensity(293.15, 101325, 0.3), cs = soundVelocity(101325, rho);
     std::printf("rho=%.5f c=%.3f\n", rho, cs);
     CHECK(rho > 1.19 && rho < 1.21 && cs > 342 && cs < 345);
 

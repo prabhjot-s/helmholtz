@@ -6,7 +6,8 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
-file(GLOB APP_SOURCES src/*.cpp src/*.h)
+file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
+list(FILTER APP_SOURCES EXCLUDE REGEX "/test_[^/]*\\.cpp$")
 qt_add_executable(WinISD MACOSX_BUNDLE ${APP_SOURCES} assets/assets.qrc)
 target_link_libraries(WinISD PRIVATE Qt6::Widgets)
 set_target_properties(WinISD PROPERTIES

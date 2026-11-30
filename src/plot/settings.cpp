@@ -1,6 +1,12 @@
 // WinISD 0.7.0.950 port: unit "Settings". See settings.h / NOTES.md.
 #include "settings.h"
 
+namespace wisd {  // model/driver/air.h (not included: it also declares a Limits struct)
+double saturationVaporPressure(double tempK);
+double airDensity(double rhFraction, double pressurePa, double tempK);
+double soundSpeed(double rho, double pressurePa);
+}
+
 #include <QDir>
 #include <QRegularExpression>
 #include <QSettings>
@@ -185,32 +191,10 @@ bool Settings::save(const QString &iniFile) const // 0x469890
     return ini.status() == QSettings::NoError;
 }
 
-// 0x452a00: saturation vapour pressure (Hyland-Wexler), T in K.
-double vaporPressure(double T)
-{
-    double lnp;
-    if (273.15 < T) // water
-        lnp = (-5800.2206 / T + 6.5459673 * std::log(T))
-              + ((-1.4452093e-08 * T + 4.1764768e-05) * T + -0.048640239) * T + 1.3914993;
-    else // ice
-        lnp = (-5674.5359 / T + 4.1635019 * std::log(T))
-              + (((-9.484024e-13 * T + 2.0747825e-09) * T + 6.2215701e-07) * T + -0.009677843) * T
-              + 6.3925247;
-    return std::exp(lnp);
-}
-
-// 0x452ae0: rho = (0.028965*p - 0.010945*pv(T)*h) / (8.31451*T)
-double airDensity(double T, double p, double humidity)
-{
-    double pv = vaporPressure(T);
-    return (0.028965 * p - 0.010945 * pv * humidity) / (8.31451 * T);
-}
-
-// 0x452b30: c = sqrt(1.4*p/rho); 340 when p == 0 or rho <= 0.
-double soundVelocity(double p, double rho)
-{
-    if (p == 0.0 || rho <= 0.0) return 340.0;
-    return std::sqrt(1.4 * p / rho);
-}
+// Air helpers 0x452a00 / 0x452ae0 / 0x452b30 live in model/driver/air.cpp; these keep the
+// plot code's argument order.
+double vaporPressure(double T) { return saturationVaporPressure(T); }
+double plotAirDensity(double T, double p, double humidity) { return wisd::airDensity(humidity, p, T); }
+double soundVelocity(double p, double rho) { return soundSpeed(rho, p); }
 
 } // namespace wisd

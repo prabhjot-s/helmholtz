@@ -90,7 +90,7 @@ struct Settings {
 
 // Air helpers used by TfrmOptions to show "Sound velocity" (pnlAirspeed). Unit TfrmValueEditor.
 double vaporPressure(double T);                            // 0x452a00 (Pa)
-double airDensity(double T, double p, double humidity);    // 0x452ae0 (kg/m^3), Pascal arg order
+double plotAirDensity(double T, double p, double humidity); // 0x452ae0 (kg/m^3), Pascal arg order
 double soundVelocity(double p, double rho);                // 0x452b30 (m/s)
 
 // FPC FloatToStr (ffGeneral, 15 digits) as written to the INI by 0x4530f0; '.' as separator.

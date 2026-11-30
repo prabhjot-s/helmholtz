@@ -211,10 +211,9 @@ void LclPanel::relayout() {
                     wd = nw;
                 }
                 h = qMax(h, sh.height());
-            } else if (qobject_cast<QCheckBox *>(w) || qobject_cast<QRadioButton *>(w)) {
-                wd = qMax(wd, sh.width());
             }
         }
+        if (qobject_cast<QCheckBox *>(w) || qobject_cast<QRadioButton *>(w)) wd = qMax(wd, w->sizeHint().width());
         w->setGeometry(cr.left() + x, cr.top() + y, wd, h);
     }
 }
@@ -540,6 +539,7 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
         else if (!list) c->setEditText(n->s("Text"));
         if (c->lineEdit()) c->lineEdit()->setAttribute(Qt::WA_MacShowFocusRect, false);
         c->setMaxVisibleItems(qMax(8, n->i("DropDownCount", 8)));
+        c->setAttribute(Qt::WA_MacSmallSize);  // Win combos are 21-23 px tall; the Mac's regular one is wider/taller
         w = c;
     } else if (cls == "TCheckBox") {
         auto *c = new QCheckBox(n->s("Caption"), parent);

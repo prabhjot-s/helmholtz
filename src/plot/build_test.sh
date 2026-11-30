@@ -10,5 +10,5 @@ else # Homebrew Qt frameworks directly
   F=/opt/homebrew/lib
   qt="-F$F -iframework $F -I$F/QtCore.framework/Headers -I$F/QtGui.framework/Headers -I$F/QtWidgets.framework/Headers -framework QtWidgets -framework QtGui -framework QtCore -Wl,-rpath,$F"
 fi
-clang++ -std=c++20 -O1 -fPIC -o "$out/test_plot" "$here/test_plot.cpp" "$here/plotview.cpp" "$here/settings.cpp" $qt
+clang++ -std=c++20 -O1 -fPIC -o "$out/test_plot" "$here/test_plot.cpp" "$here/plotview.cpp" "$here/settings.cpp" "$here/../model/driver/air.cpp" $qt
 QT_QPA_PLATFORM=offscreen "$out/test_plot" "$out"
