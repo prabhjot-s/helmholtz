@@ -4,12 +4,12 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
 
 file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
 list(FILTER APP_SOURCES EXCLUDE REGEX "/test_[^/]*\\.cpp$")
 qt_add_executable(WinISD MACOSX_BUNDLE ${APP_SOURCES} assets/assets.qrc)
-target_link_libraries(WinISD PRIVATE Qt6::Widgets "-framework AudioToolbox")
+target_link_libraries(WinISD PRIVATE Qt6::Widgets Qt6::Test "-framework AudioToolbox")
 set_target_properties(WinISD PROPERTIES
     MACOSX_BUNDLE_BUNDLE_NAME "WinISD"
     MACOSX_BUNDLE_GUI_IDENTIFIER "org.linearteam.winisd.mac"

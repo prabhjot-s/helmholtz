@@ -45,10 +45,13 @@ public:
     int buttonW = 23, buttonH = 22;
     void relayout();
     QSize sizeHint() const override;
+private:
+    bool m_relayoutQueued = false;
 protected:
     void resizeEvent(QResizeEvent *) override;
     void showEvent(QShowEvent *) override;
     void paintEvent(QPaintEvent *) override;
+    bool event(QEvent *e) override;   // a child's text changed (LayoutRequest): fit again
     void childEvent(QChildEvent *) override;
 };
 

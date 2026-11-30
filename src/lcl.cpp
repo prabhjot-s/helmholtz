@@ -26,6 +26,7 @@
 #include <QTabWidget>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <QTimer>
 #include <QPolygonF>
 
 static const char *kInfo = "lclInfo";
@@ -94,6 +95,22 @@ QSize LclPanel::sizeHint() const {
 
 void LclPanel::childEvent(QChildEvent *e) {
     QFrame::childEvent(e);
+}
+
+bool LclPanel::event(QEvent *e) {
+    // QLabel::setText / QToolButton::setText post a LayoutRequest to the parent: code that sets
+    // captions after the form is shown (filter editor parameter names, plot type button) gets
+    // its labels fitted and toolbar buttons resized like the LCL's AutoSize does.
+    if (e->type() == QEvent::LayoutRequest && !m_relayoutQueued && isVisible()) {
+        m_relayoutQueued = true;
+        QTimer::singleShot(0, this, [this] {
+            m_relayoutQueued = false;
+            for (QObject *o : children())
+                if (auto *l = qobject_cast<QLabel *>(o)) l->setFont(l->property("lclBaseFont").isValid() ? l->property("lclBaseFont").value<QFont>() : l->font());
+            relayout();
+        });
+    }
+    return QFrame::event(e);
 }
 
 void LclPanel::showEvent(QShowEvent *e) {

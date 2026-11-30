@@ -16,6 +16,7 @@
 #include <QMimeData>
 #include <QSettings>
 #include <QToolButton>
+#include <QTimer>
 #include <QUrl>
 
 // The project frame and the dialogs are wired in their own units; they join when present.
@@ -170,6 +171,9 @@ MainWindow::MainWindow() {
     });
     connect(&pj, &Projects::projectChanged, this, &MainWindow::updateActions);
     updateActions();
+    // no control starts focused (the Mac would ring the first combo box on the panel)
+    r->setFocusPolicy(Qt::ClickFocus);
+    QTimer::singleShot(0, r, [r] { r->setFocus(); });
 }
 
 void MainWindow::newProject() {
