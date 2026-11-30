@@ -40,6 +40,8 @@ public:
     int borderWidth = 0;
     QSize designClient;      // ClientWidth/ClientHeight
     QColor fill;             // explicit Color
+    bool toolbar = false;    // TToolBar: buttons flow left to right
+    int buttonW = 23, buttonH = 22;
     void relayout();
     QSize sizeHint() const override;
 protected:

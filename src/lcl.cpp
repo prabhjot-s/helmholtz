@@ -169,6 +169,24 @@ void LclPanel::relayout() {
     take("alRight");
     take("alClient");
 
+    if (toolbar) {
+        // TToolBar: unaligned buttons flow left to right in design order, ButtonHeight tall.
+        QList<QWidget *> bs;
+        for (QWidget *w : kids) {
+            auto *i = lclInfo(w);
+            if ((i->align.isEmpty() || i->align == "alNone") && !w->isHidden()) bs << w;
+        }
+        std::stable_sort(bs.begin(), bs.end(), [](QWidget *a, QWidget *b) { return lclInfo(a)->design.left() < lclInfo(b)->design.left(); });
+        int x = rem.left() + 1;
+        for (QWidget *w : bs) {
+            auto *i = lclInfo(w);
+            int wd = qobject_cast<QFrame *>(w) && !qobject_cast<LclPanel *>(w) ? qMax(5, i->design.width())
+                                                                                : qMax(buttonW, w->sizeHint().width());
+            w->setGeometry(x, rem.top(), wd, buttonH);
+            x += wd;
+        }
+        return;
+    }
     for (QWidget *w : kids) {
         auto *i = lclInfo(w);
         if (i->align != "alNone" && !i->align.isEmpty()) continue;
@@ -458,6 +476,12 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
             if (!n->kids.empty() || p->caption == n->name) p->caption.clear();
         }
         if (n->has("Color") && n->s("Color") != "clDefault" && !n->b("ParentColor", false)) p->fill = lclColor(n->s("Color"));
+        if (cls == "TToolBar") {
+            p->toolbar = true;
+            p->buttonW = n->i("ButtonWidth", 23);
+            p->buttonH = n->i("ButtonHeight", 22);
+            p->fill = QColor();
+        }
         w = p;
         childParent = p;
     } else if (cls == "TGroupBox") {
