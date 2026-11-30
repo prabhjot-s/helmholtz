@@ -2,3 +2,6 @@ build/
 .DS_Store
 *.user
 src/*/test_out/
+build-release/
+build-*/
+release/
