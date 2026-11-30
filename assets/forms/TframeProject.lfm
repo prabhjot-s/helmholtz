@@ -1,0 +1,2381 @@
+object frameProject: TframeProject
+  Left = 0
+  Height = 253
+  Top = 0
+  Width = 814
+  ClientHeight = 253
+  ClientWidth = 814
+  Color = clWindow
+  ParentColor = False
+  TabOrder = 0
+  DesignLeft = 435
+  DesignTop = 348
+  object pgTabs: TPageControl
+    Left = 94
+    Height = 231
+    Top = 22
+    Width = 720
+    ActivePage = tabFilter
+    Align = alClient
+    ParentShowHint = False
+    TabIndex = 5
+    TabOrder = 0
+    object tabDriver: TTabSheet
+      Caption = 'Driver'
+      ClientHeight = 203
+      ClientWidth = 712
+      ParentShowHint = False
+      object Label1: TLabel
+        Left = 5
+        Height = 15
+        Top = 5
+        Width = 31
+        Caption = 'Brand'
+        Color = clDefault
+        ParentColor = False
+        Transparent = False
+      end
+      object Label2: TLabel
+        Left = 5
+        Height = 15
+        Top = 69
+        Width = 82
+        Caption = 'Num. of drivers'
+        Color = clDefault
+        ParentColor = False
+        Transparent = False
+      end
+      object lblDriverPair: TLabel
+        Left = 82
+        Height = 15
+        Top = 94
+        Width = 33
+        Caption = 'pair(s)'
+        Color = clDefault
+        ParentColor = False
+        Transparent = False
+        Visible = False
+      end
+      object Label24: TLabel
+        Left = 227
+        Height = 15
+        Top = 155
+        Width = 108
+        Caption = 'Added mass to cone'
+        Color = clDefault
+        ParentColor = False
+        Transparent = False
+      end
+      object lblDeltaMass: TLabel
+        Cursor = crHandPoint
+        Left = 337
+        Height = 16
+        Top = 180
+        Width = 46
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label25: TLabel
+        Left = 227
+        Height = 15
+        Top = 5
+        Width = 34
+        Caption = 'Model'
+        Color = clDefault
+        ParentColor = False
+        Transparent = False
+      end
+      object Label32: TLabel
+        Left = 228
+        Height = 15
+        Top = 69
+        Width = 102
+        Caption = 'Voice coil temp rise'
+        Color = clDefault
+        ParentColor = False
+        Transparent = False
+      end
+      object lblVCTRise: TLabel
+        Cursor = crHandPoint
+        Left = 337
+        Height = 16
+        Top = 94
+        Width = 45
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label33: TLabel
+        Left = 228
+        Height = 15
+        Top = 112
+        Width = 122
+        Caption = 'Voice coil resistance TC'
+        Color = clDefault
+        ParentColor = False
+        Transparent = False
+      end
+      object lblAlfaVC: TLabel
+        Cursor = crHandPoint
+        Left = 337
+        Height = 16
+        Top = 137
+        Width = 45
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label45: TLabel
+        Left = 5
+        Height = 15
+        Top = 155
+        Width = 113
+        Caption = 'Voice coil connection'
+        Color = clDefault
+        ParentColor = False
+        Transparent = False
+      end
+      object Panel6: TPanel
+        Left = 141
+        Height = 97
+        Top = 94
+        Width = 73
+        BevelOuter = bvLowered
+        ClientHeight = 97
+        ClientWidth = 73
+        TabOrder = 0
+        object PlacePic: TImage
+          Left = 1
+          Height = 95
+          Top = 1
+          Width = 71
+          Align = alClient
+          AutoSize = True
+          Center = True
+          ParentShowHint = False
+          Stretch = True
+        end
+      end
+      object edBrand: TEdit
+        Left = 5
+        Height = 23
+        Top = 20
+        Width = 209
+        ParentColor = True
+        TabOrder = 1
+      end
+      object edModel: TEdit
+        Left = 227
+        Height = 23
+        Top = 20
+        Width = 280
+        ParentColor = True
+        TabOrder = 2
+      end
+      object sDrivers: TComboBox
+        Left = 7
+        Height = 23
+        Top = 87
+        Width = 71
+        ItemHeight = 15
+        Items.Strings = ('1' '2' '3' '4' '5' '6' '7' '8')
+        OnChange = sDriversChange
+        ParentColor = True
+        TabOrder = 3
+      end
+      object rbStandard: TRadioButton
+        Left = 5
+        Height = 19
+        Top = 110
+        Width = 67
+        Caption = 'Standard'
+        Checked = True
+        OnChange = rbStandardChange
+        TabOrder = 4
+        TabStop = True
+      end
+      object rbIsoBarik: TRadioButton
+        Left = 5
+        Height = 19
+        Top = 126
+        Width = 66
+        Caption = 'Iso-Barik'
+        OnChange = rbIsoBarikChange
+        TabOrder = 5
+      end
+      object eddTVC: TEdit
+        Tag = 24
+        Left = 227
+        Height = 23
+        Top = 87
+        Width = 105
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        ParentColor = True
+        TabOrder = 6
+        Text = 'eddTVC'
+      end
+      object edAlfaVC: TEdit
+        Tag = 16
+        Left = 227
+        Height = 23
+        Top = 130
+        Width = 105
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        TabOrder = 7
+        Text = 'edAlfaVC'
+      end
+      object edDeltaMass: TEdit
+        Tag = 12
+        Left = 227
+        Height = 23
+        Top = 173
+        Width = 105
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        ParentColor = True
+        TabOrder = 8
+        Text = 'edDeltaMass'
+      end
+      object Panel17: TPanel
+        Left = 227
+        Height = 16
+        Top = 49
+        Width = 155
+        BevelOuter = bvNone
+        Caption = 'Advanced options'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 10
+      end
+      object Panel13: TPanel
+        Left = 5
+        Height = 16
+        Top = 49
+        Width = 209
+        BevelOuter = bvNone
+        Caption = 'Placement'
+        Color = clBtnFace
+        ParentColor = False
+        ParentFont = False
+        TabOrder = 9
+      end
+      object cbVCConnection: TComboBox
+        Left = 5
+        Height = 23
+        Top = 173
+        Width = 121
+        ItemHeight = 15
+        ItemIndex = 0
+        Items.Strings = ('Parallel' 'Series')
+        OnChange = cbVCConnectionChange
+        ParentColor = True
+        Style = csDropDownList
+        TabOrder = 11
+        Text = 'Parallel'
+      end
+      object btnEditDriver: TSpeedButton
+        Left = 517
+        Height = 23
+        Top = 20
+        Width = 71
+        Caption = 'Edit'
+        Flat = True
+        Glyph.Data = {@bin/TframeProject.btnEditDriver.Glyph.Data.bin}
+        OnClick = btnEditDriverClick
+      end
+    end
+    object tabPassiveRadiator: TTabSheet
+      Caption = 'PR'
+      ClientHeight = 203
+      ClientWidth = 712
+      ImageIndex = 5
+      object Label16: TLabel
+        Left = 2
+        Height = 15
+        Top = 29
+        Width = 17
+        Caption = 'Vas'
+        ParentColor = False
+      end
+      object Label17: TLabel
+        Left = 2
+        Height = 15
+        Top = 69
+        Width = 11
+        Caption = 'Fs'
+        ParentColor = False
+      end
+      object Label13: TLabel
+        Left = 2
+        Height = 15
+        Top = 109
+        Width = 29
+        Caption = 'Xmax'
+        ParentColor = False
+      end
+      object lblPRXmax: TLabel
+        Cursor = crHandPoint
+        Left = 70
+        Height = 13
+        Top = 134
+        Width = 29
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object lblPRFs: TLabel
+        Cursor = crHandPoint
+        Left = 70
+        Height = 13
+        Top = 94
+        Width = 29
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object lblPRVas: TLabel
+        Cursor = crHandPoint
+        Left = 70
+        Height = 13
+        Top = 54
+        Width = 29
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label22: TLabel
+        Left = 103
+        Height = 15
+        Top = 29
+        Width = 25
+        Caption = 'Qms'
+        ParentColor = False
+      end
+      object Label26: TLabel
+        Left = 103
+        Height = 15
+        Top = 69
+        Width = 13
+        Caption = 'Sd'
+        ParentColor = False
+      end
+      object lblPRSd: TLabel
+        Cursor = crHandPoint
+        Left = 174
+        Height = 13
+        Top = 94
+        Width = 32
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label27: TLabel
+        Left = 215
+        Height = 15
+        Top = 69
+        Width = 111
+        Caption = 'Added mass to cone:'
+        ParentColor = False
+      end
+      object lblPRDeltaMass: TLabel
+        Cursor = crHandPoint
+        Left = 284
+        Height = 13
+        Top = 94
+        Width = 25
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label28: TLabel
+        Left = 215
+        Height = 15
+        Top = 29
+        Width = 69
+        Caption = 'Num. of PRs:'
+        ParentColor = False
+      end
+      object Label29: TLabel
+        Left = 215
+        Height = 15
+        Top = 109
+        Width = 114
+        Caption = 'Fs (with added mass):'
+        ParentColor = False
+      end
+      object lblFsm: TLabel
+        Cursor = crHandPoint
+        Left = 284
+        Height = 13
+        Top = 134
+        Width = 25
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object edPRVas: TEdit
+        Tag = 2
+        Left = 2
+        Height = 23
+        Top = 44
+        Width = 66
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        ParentColor = True
+        TabOrder = 0
+        Text = 'edPRVas'
+      end
+      object edPRFs: TEdit
+        Tag = 4
+        Left = 2
+        Height = 23
+        Top = 84
+        Width = 66
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        ParentColor = True
+        TabOrder = 1
+        Text = 'edPRFs'
+      end
+      object edPRXmax: TEdit
+        Tag = 1
+        Left = 2
+        Height = 23
+        Top = 124
+        Width = 66
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        ParentColor = True
+        TabOrder = 2
+        Text = 'edPRXmax'
+      end
+      object edPRQms: TEdit
+        Left = 103
+        Height = 23
+        Top = 44
+        Width = 66
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        ParentColor = True
+        TabOrder = 3
+        Text = 'edPRQms'
+      end
+      object edPRSd: TEdit
+        Tag = 3
+        Left = 103
+        Height = 23
+        Top = 84
+        Width = 66
+        ParentColor = True
+        TabOrder = 4
+        Text = 'edPRSd'
+      end
+      object edNumOfPR: TEdit
+        Left = 215
+        Height = 23
+        Top = 44
+        Width = 61
+        OnChange = ValueChanged
+        ParentColor = True
+        TabOrder = 5
+        Text = 'edNumOfPR'
+      end
+      object edPRDeltaMass: TEdit
+        Tag = 12
+        Left = 215
+        Height = 23
+        Top = 84
+        Width = 61
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        TabOrder = 6
+        Text = 'edPRDeltaMass'
+      end
+      object edFsm: TEdit
+        Tag = 4
+        Left = 215
+        Height = 23
+        Top = 124
+        Width = 61
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        ParentColor = True
+        TabOrder = 7
+        Text = 'edFsm'
+      end
+      object Panel18: TPanel
+        Left = 215
+        Height = 16
+        Top = 5
+        Width = 194
+        BorderSpacing.Around = 5
+        BevelOuter = bvNone
+        BorderWidth = 5
+        Caption = 'User options'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 8
+      end
+      object Panel1: TPanel
+        Left = 5
+        Height = 16
+        Top = 5
+        Width = 201
+        BorderSpacing.Around = 5
+        BevelOuter = bvNone
+        BorderWidth = 5
+        Caption = 'Passive radiator parameters'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 9
+      end
+    end
+    object tabBox: TTabSheet
+      Caption = 'Box'
+      ClientHeight = 203
+      ClientWidth = 712
+      object Panel2: TPanel
+        Left = 317
+        Height = 98
+        Top = 34
+        Width = 72
+        BevelOuter = bvLowered
+        ClientHeight = 98
+        ClientWidth = 72
+        TabOrder = 0
+        object BoxPic: TImage
+          Cursor = crHandPoint
+          Left = 1
+          Height = 96
+          Hint = 'Drag mouse to change box parameters'
+          Top = 1
+          Width = 70
+          Align = alClient
+          AutoSize = True
+          Center = True
+          OnMouseDown = BoxPicMouseDown
+          OnMouseMove = BoxPicMouseMove
+          OnMouseUp = BoxPicMouseUp
+          ParentShowHint = False
+          ShowHint = True
+          Stretch = True
+        end
+      end
+      object pnlRearChamber: TPanel
+        Left = 5
+        Height = 145
+        Top = 54
+        Width = 146
+        BevelOuter = bvNone
+        ClientHeight = 145
+        ClientWidth = 146
+        TabOrder = 1
+        object lbVr: TLabel
+          Left = 1
+          Height = 15
+          Top = 0
+          Width = 40
+          Caption = 'Volume'
+          ParentColor = False
+          OnClick = lbVrClick
+        end
+        object lbFr: TLabel
+          Left = 1
+          Height = 15
+          Top = 39
+          Width = 65
+          Caption = 'Tuning freq.'
+          ParentColor = False
+          OnClick = lbFrClick
+        end
+        object lblQtc: TLabel
+          Left = 1
+          Height = 15
+          Top = 78
+          Width = 19
+          Caption = 'Qtc'
+          ParentColor = False
+          Visible = False
+        end
+        object btnRAdv: TSpeedButton
+          Left = 1
+          Height = 18
+          Hint = 'Click here to adjust advanced characteristics of rear chamber.'
+          Top = 125
+          Width = 144
+          Anchors = [akTop, akLeft, akRight]
+          Caption = 'Advanced->'
+          Flat = True
+          OnClick = btnRAdvClick
+          ShowHint = True
+          ParentShowHint = False
+        end
+        object lblReTune: TLabel
+          Cursor = crHandPoint
+          Left = 76
+          Height = 13
+          Top = 65
+          Width = 25
+          AutoSize = False
+          Caption = '-'
+          ParentColor = False
+          OnClick = UnitLabelClick
+        end
+        object lblReVolume: TLabel
+          Cursor = crHandPoint
+          Left = 76
+          Height = 13
+          Top = 26
+          Width = 25
+          AutoSize = False
+          Caption = '-'
+          ParentColor = False
+          OnClick = UnitLabelClick
+        end
+        object pnlQtc: TPanel
+          Left = 1
+          Height = 23
+          Top = 94
+          Width = 66
+          Alignment = taLeftJustify
+          BevelOuter = bvNone
+          TabOrder = 0
+          Visible = False
+        end
+        object ReVolume: TEdit
+          Tag = 2
+          Left = 1
+          Height = 23
+          Top = 16
+          Width = 69
+          OnChange = ValueChanged
+          OnKeyDown = KeyDownSlide
+          TabOrder = 1
+          Text = 'ReVolume'
+        end
+        object ReTune: TEdit
+          Tag = 4
+          Left = 1
+          Height = 23
+          Top = 55
+          Width = 69
+          OnChange = ValueChanged
+          OnKeyDown = KeyDownSlide
+          TabOrder = 2
+          Text = 'ReTune'
+        end
+      end
+      object pnlFrontChamber: TPanel
+        Left = 160
+        Height = 145
+        Top = 54
+        Width = 146
+        BevelOuter = bvNone
+        ClientHeight = 145
+        ClientWidth = 146
+        TabOrder = 2
+        object lbVf: TLabel
+          Cursor = crHandPoint
+          Left = 1
+          Height = 15
+          Top = 0
+          Width = 40
+          Caption = 'Volume'
+          ParentColor = False
+          OnClick = lbVfClick
+        end
+        object lbFf: TLabel
+          Cursor = crHandPoint
+          Left = 1
+          Height = 15
+          Top = 39
+          Width = 65
+          Caption = 'Tuning freq.'
+          ParentColor = False
+          OnClick = lbFfClick
+        end
+        object btnFAdv: TSpeedButton
+          Left = 1
+          Height = 17
+          Hint = 'Click here to adjust advanced characteristics of front chamber.'
+          Top = 125
+          Width = 140
+          Anchors = [akTop, akLeft, akRight]
+          Caption = 'Advanced->'
+          Flat = True
+          OnClick = btnFAdvClick
+          ShowHint = True
+          ParentShowHint = False
+        end
+        object lblFeTune: TLabel
+          Cursor = crHandPoint
+          Left = 76
+          Height = 13
+          Top = 65
+          Width = 20
+          AutoSize = False
+          Caption = '-'
+          ParentColor = False
+          OnClick = UnitLabelClick
+        end
+        object lblFeVolume: TLabel
+          Cursor = crHandPoint
+          Left = 76
+          Height = 13
+          Top = 26
+          Width = 20
+          AutoSize = False
+          Caption = '-'
+          ParentColor = False
+          OnClick = UnitLabelClick
+        end
+        object FeVolume: TEdit
+          Tag = 2
+          Left = 2
+          Height = 23
+          Top = 16
+          Width = 71
+          OnChange = ValueChanged
+          OnKeyDown = KeyDownSlide
+          TabOrder = 0
+          Text = 'FeVolume'
+        end
+        object FeTune: TEdit
+          Tag = 4
+          Left = 1
+          Height = 23
+          Top = 55
+          Width = 71
+          OnChange = ValueChanged
+          OnKeyDown = KeyDownSlide
+          TabOrder = 1
+          Text = 'FeTune'
+        end
+      end
+      object sBoxType: TPanel
+        Left = 5
+        Height = 18
+        Top = 5
+        Width = 702
+        Align = alTop
+        Alignment = taLeftJustify
+        BorderSpacing.Around = 5
+        BevelOuter = bvNone
+        BorderWidth = 5
+        Caption = 'Boxtype goes here'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 3
+      end
+      object pnlFrontChamberCaption: TPanel
+        Left = 160
+        Height = 16
+        Top = 34
+        Width = 146
+        BevelOuter = bvNone
+        Caption = 'Front chamber'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 4
+        Visible = False
+      end
+      object Panel14: TPanel
+        Left = 5
+        Height = 16
+        Top = 34
+        Width = 146
+        BevelOuter = bvNone
+        Caption = 'Rear chamber'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 5
+      end
+    end
+    object tabVents: TTabSheet
+      Caption = 'Vents'
+      ClientHeight = 203
+      ClientWidth = 712
+      object pnlIntraVents: TPanel
+        Left = 409
+        Height = 175
+        Top = 24
+        Width = 201
+        BevelOuter = bvNone
+        ClientHeight = 175
+        ClientWidth = 201
+        TabOrder = 2
+        object Label48: TLabel
+          Left = 4
+          Height = 15
+          Top = 121
+          Width = 54
+          Caption = 'Cross area'
+          ParentColor = False
+        end
+        object lblIVentArea: TLabel
+          Cursor = crHandPoint
+          Left = 60
+          Height = 13
+          Top = 145
+          Width = 31
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object Label51: TLabel
+          Left = 92
+          Height = 15
+          Top = 121
+          Width = 97
+          Caption = '1st port resonance'
+          ParentColor = False
+        end
+        object lblIVentLen: TLabel
+          Cursor = crHandPoint
+          Left = 60
+          Height = 13
+          Top = 105
+          Width = 17
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          Layout = tlCenter
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object lblIMul: TLabel
+          Left = 69
+          Height = 15
+          Top = 66
+          Width = 7
+          Caption = 'X'
+          ParentColor = False
+          Visible = False
+        end
+        object lblIsDia: TLabel
+          Cursor = crHandPoint
+          Left = 154
+          Height = 13
+          Top = 69
+          Width = 17
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object IShape: TShape
+          Cursor = crHandPoint
+          Left = 79
+          Height = 16
+          Hint = 'Shape of vent(click to change)'
+          Top = 24
+          Width = 16
+          ParentShowHint = False
+          OnMouseUp = IShapeMouseUp
+          Shape = stCircle
+          ShowHint = True
+        end
+        object Label47: TLabel
+          Left = 71
+          Height = 15
+          Top = 6
+          Width = 32
+          Caption = 'Shape'
+          ParentColor = False
+        end
+        object Label41: TLabel
+          Left = 4
+          Height = 15
+          Top = 5
+          Width = 44
+          Caption = 'Number'
+          ParentColor = False
+        end
+        object lblIVent1stRes: TLabel
+          Cursor = crHandPoint
+          Left = 148
+          Height = 13
+          Top = 145
+          Width = 31
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object Label43: TLabel
+          Left = 4
+          Height = 15
+          Top = 86
+          Width = 60
+          Caption = 'Vent length'
+          ParentColor = False
+        end
+        object Label42: TLabel
+          Left = 4
+          Height = 15
+          Top = 46
+          Width = 73
+          Caption = 'Vent diameter'
+          ParentColor = False
+        end
+        object Label50: TLabel
+          Left = 92
+          Height = 15
+          Top = 86
+          Width = 79
+          Caption = 'End Correction'
+          ParentColor = False
+        end
+        object ISEndCorrection: TComboBox
+          Tag = 1
+          Left = 92
+          Height = 23
+          Top = 100
+          Width = 92
+          ItemHeight = 15
+          Items.Strings = ('Two Free Ends' 'One flanged end' 'Two flanged ends')
+          TabOrder = 2
+          Text = 'N/A'
+        end
+        object ISDia: TComboBox
+          Tag = 1
+          Left = 4
+          Height = 23
+          Top = 60
+          Width = 59
+          ItemHeight = 15
+          Items.Strings = ('4,7' '6,8' '8,2' '10,2' '14')
+          OnChange = ValueChanged
+          TabOrder = 4
+          Text = 'ISDia'
+        end
+        object ISDia2: TComboBox
+          Tag = 1
+          Left = 92
+          Height = 23
+          Top = 60
+          Width = 59
+          ItemHeight = 15
+          Items.Strings = ('4,7' '6,8' '8,2' '10,2' '14')
+          OnChange = ValueChanged
+          TabOrder = 5
+          Text = 'ISDia2'
+          Visible = False
+        end
+        object ISVents: TComboBox
+          Left = 4
+          Height = 23
+          Top = 20
+          Width = 51
+          ItemHeight = 15
+          Items.Strings = ('1' '2' '3' '4' '5' '6' '7' '8')
+          OnChange = ValueChanged
+          TabOrder = 6
+          Text = 'ISVents'
+        end
+        object eIVentArea: TEdit
+          Tag = 3
+          Left = 4
+          Height = 23
+          Hint = 'Cross-section area of the vent'
+          Top = 135
+          Width = 51
+          Enabled = False
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 0
+          Text = 'eIVentArea'
+        end
+        object eIVent1stRes: TEdit
+          Tag = 4
+          Left = 92
+          Height = 23
+          Hint = 'First port resonance frequency'
+          Top = 136
+          Width = 51
+          Enabled = False
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 1
+          Text = 'eRVentLen'
+        end
+        object eIVentLen: TEdit
+          Tag = 1
+          Left = 4
+          Height = 23
+          Hint = 'Length of vent (per each)'
+          Top = 100
+          Width = 51
+          OnChange = ValueChanged
+          OnKeyDown = KeyDownSlide
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 3
+          Text = 'eIVentLen'
+        end
+      end
+      object pnlFrontVents: TPanel
+        Left = 202
+        Height = 175
+        Top = 24
+        Width = 200
+        BevelOuter = bvNone
+        ClientHeight = 175
+        ClientWidth = 200
+        TabOrder = 3
+        object lblFVentArea: TLabel
+          Cursor = crHandPoint
+          Left = 65
+          Height = 13
+          Top = 145
+          Width = 31
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object lblFVentLen: TLabel
+          Cursor = crHandPoint
+          Left = 65
+          Height = 13
+          Top = 110
+          Width = 17
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          Layout = tlCenter
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object Label31: TLabel
+          Left = 9
+          Height = 15
+          Top = 121
+          Width = 54
+          Caption = 'Cross area'
+          ParentColor = False
+        end
+        object Label39: TLabel
+          Left = 98
+          Height = 15
+          Top = 121
+          Width = 97
+          Caption = '1st port resonance'
+          ParentColor = False
+        end
+        object Label36: TLabel
+          Left = 98
+          Height = 15
+          Top = 86
+          Width = 79
+          Caption = 'End Correction'
+          ParentColor = False
+        end
+        object Label5: TLabel
+          Left = 9
+          Height = 15
+          Top = 86
+          Width = 60
+          Caption = 'Vent length'
+          ParentColor = False
+        end
+        object lblFMul: TLabel
+          Left = 79
+          Height = 15
+          Top = 66
+          Width = 7
+          Caption = 'X'
+          ParentColor = False
+          Visible = False
+        end
+        object lblFsDia: TLabel
+          Cursor = crHandPoint
+          Left = 163
+          Height = 13
+          Top = 69
+          Width = 17
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object FShape: TShape
+          Cursor = crHandPoint
+          Left = 84
+          Height = 16
+          Hint = 'Shape of vent(click to change)'
+          Top = 24
+          Width = 16
+          ParentShowHint = False
+          OnMouseUp = FShapeMouseUp
+          Shape = stCircle
+          ShowHint = True
+        end
+        object Label9: TLabel
+          Left = 76
+          Height = 15
+          Top = 6
+          Width = 32
+          Caption = 'Shape'
+          ParentColor = False
+        end
+        object Label3: TLabel
+          Left = 9
+          Height = 15
+          Top = 5
+          Width = 44
+          Caption = 'Number'
+          ParentColor = False
+        end
+        object lblFVent1stRes: TLabel
+          Cursor = crHandPoint
+          Left = 153
+          Height = 13
+          Top = 140
+          Width = 31
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object Label4: TLabel
+          Left = 9
+          Height = 15
+          Top = 46
+          Width = 73
+          Caption = 'Vent diameter'
+          ParentColor = False
+        end
+        object chkFVCrossCalc: TCheckBox
+          Left = 117
+          Height = 19
+          Top = 24
+          Width = 70
+          Caption = 'Crosscalc'
+          TabOrder = 7
+          Visible = False
+        end
+        object FSEndCorrection: TComboBox
+          Tag = 1
+          Left = 97
+          Height = 23
+          Top = 100
+          Width = 92
+          ItemHeight = 15
+          Items.Strings = ('Two Free Ends' 'One flanged end' 'Two flanged ends')
+          TabOrder = 3
+          Text = 'N/A'
+        end
+        object FSDia: TComboBox
+          Tag = 1
+          Left = 9
+          Height = 23
+          Top = 60
+          Width = 59
+          ItemHeight = 15
+          Items.Strings = ('4,7' '6,8' '8,2' '10,2' '14')
+          OnChange = ValueChanged
+          TabOrder = 4
+          Text = 'FSDia'
+        end
+        object FSDia2: TComboBox
+          Tag = 1
+          Left = 98
+          Height = 23
+          Top = 60
+          Width = 59
+          ItemHeight = 15
+          Items.Strings = ('4,7' '6,8' '8,2' '10,2' '14')
+          OnChange = ValueChanged
+          TabOrder = 5
+          Text = 'FSDia2'
+          Visible = False
+        end
+        object FSVents: TComboBox
+          Left = 9
+          Height = 23
+          Top = 20
+          Width = 51
+          ItemHeight = 15
+          Items.Strings = ('1' '2' '3' '4' '5' '6' '7' '8')
+          OnChange = ValueChanged
+          TabOrder = 6
+          Text = 'FSVents'
+        end
+        object eFVent1stRes: TEdit
+          Tag = 4
+          Left = 98
+          Height = 23
+          Hint = 'First port resonance frequency'
+          Top = 136
+          Width = 51
+          Enabled = False
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 0
+          Text = 'eRVentLen'
+        end
+        object eFVentArea: TEdit
+          Tag = 3
+          Left = 9
+          Height = 23
+          Hint = 'Length of vent (per each)'
+          Top = 135
+          Width = 51
+          Enabled = False
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 1
+          Text = 'eRVentLen'
+        end
+        object eFVentLen: TEdit
+          Tag = 1
+          Left = 9
+          Height = 23
+          Hint = 'Length of vent (per each)'
+          Top = 100
+          Width = 51
+          Enabled = False
+          OnChange = ValueChanged
+          OnKeyDown = KeyDownSlide
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 2
+          Text = 'eFVentLen'
+        end
+      end
+      object pnlRearVents: TPanel
+        Left = 5
+        Height = 175
+        Top = 24
+        Width = 200
+        BevelOuter = bvNone
+        ClientHeight = 175
+        ClientWidth = 200
+        TabOrder = 4
+        object Label30: TLabel
+          Left = 5
+          Height = 15
+          Top = 122
+          Width = 54
+          Caption = 'Cross area'
+          ParentColor = False
+        end
+        object lblRVentArea: TLabel
+          Cursor = crHandPoint
+          Left = 67
+          Height = 16
+          Top = 145
+          Width = 31
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object lblRVent1stRes: TLabel
+          Cursor = crHandPoint
+          Left = 152
+          Height = 16
+          Top = 145
+          Width = 34
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object Label38: TLabel
+          Left = 97
+          Height = 15
+          Top = 122
+          Width = 97
+          Caption = '1st port resonance'
+          ParentColor = False
+        end
+        object Label34: TLabel
+          Left = 97
+          Height = 15
+          Top = 83
+          Width = 79
+          Caption = 'End Correction'
+          ParentColor = False
+        end
+        object lblRVentLen: TLabel
+          Cursor = crHandPoint
+          Left = 67
+          Height = 16
+          Top = 106
+          Width = 31
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object Label8: TLabel
+          Left = 5
+          Height = 15
+          Top = 83
+          Width = 60
+          Caption = 'Vent length'
+          ParentColor = False
+        end
+        object lblRMul: TLabel
+          Left = 76
+          Height = 15
+          Top = 66
+          Width = 7
+          Caption = 'X'
+          ParentColor = False
+          Visible = False
+        end
+        object lblRsDia: TLabel
+          Cursor = crHandPoint
+          Left = 155
+          Height = 16
+          Top = 65
+          Width = 17
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = UnitLabelClick
+        end
+        object Label7: TLabel
+          Left = 5
+          Height = 15
+          Top = 44
+          Width = 73
+          Caption = 'Vent diameter'
+          ParentColor = False
+        end
+        object Label6: TLabel
+          Left = 5
+          Height = 15
+          Top = 5
+          Width = 44
+          Caption = 'Number'
+          ParentColor = False
+        end
+        object Label10: TLabel
+          Left = 68
+          Height = 15
+          Top = 6
+          Width = 32
+          Caption = 'Shape'
+          ParentColor = False
+        end
+        object RShape: TShape
+          Cursor = crHandPoint
+          Left = 76
+          Height = 16
+          Hint = 'Shape of vent(click to change)'
+          Top = 24
+          Width = 16
+          ParentShowHint = False
+          OnMouseUp = RShapeMouseUp
+          Shape = stCircle
+          ShowHint = True
+        end
+        object chkRVCrossCalc: TCheckBox
+          Left = 112
+          Height = 19
+          Top = 24
+          Width = 70
+          Caption = 'Crosscalc'
+          TabOrder = 7
+          Visible = False
+        end
+        object RSEndCorrection: TComboBox
+          Tag = 1
+          Left = 97
+          Height = 23
+          Top = 99
+          Width = 92
+          ItemHeight = 15
+          Items.Strings = ('Two Free Ends' 'One flanged end' 'Two flanged ends')
+          TabOrder = 2
+          Text = 'N/A'
+        end
+        object RSDia: TComboBox
+          Tag = 1
+          Left = 5
+          Height = 23
+          Top = 60
+          Width = 59
+          ItemHeight = 15
+          Items.Strings = ('4,7' '6,8' '8,2' '10,2' '14')
+          OnChange = ValueChanged
+          TabOrder = 4
+          Text = 'RSDia'
+        end
+        object RSDia2: TComboBox
+          Tag = 1
+          Left = 97
+          Height = 23
+          Top = 60
+          Width = 59
+          ItemHeight = 15
+          Items.Strings = ('4,7' '6,8' '8,2' '10,2' '14')
+          OnChange = ValueChanged
+          TabOrder = 5
+          Text = 'RSDia2'
+          Visible = False
+        end
+        object RSVents: TComboBox
+          Left = 5
+          Height = 23
+          Top = 21
+          Width = 59
+          ItemHeight = 15
+          Items.Strings = ('1' '2' '3' '4' '5' '6' '7' '8')
+          OnChange = ValueChanged
+          TabOrder = 6
+          Text = 'RSVents'
+        end
+        object eRVentArea: TEdit
+          Tag = 3
+          Left = 5
+          Height = 23
+          Hint = 'Length of vent (per each)'
+          Top = 138
+          Width = 59
+          Enabled = False
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 0
+          Text = 'eFVentArea'
+        end
+        object eRVent1stRes: TEdit
+          Tag = 4
+          Left = 97
+          Height = 23
+          Hint = 'First port resonance frequency'
+          Top = 138
+          Width = 51
+          Enabled = False
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 1
+          Text = 'eRVentLen'
+        end
+        object eRVentLen: TEdit
+          Tag = 1
+          Left = 5
+          Height = 23
+          Hint = 'Length of vent (per each)'
+          Top = 99
+          Width = 59
+          Enabled = False
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 3
+          Text = 'eRVentLen'
+        end
+      end
+      object pnlFrontVentCaption: TPanel
+        Left = 207
+        Height = 16
+        Top = 5
+        Width = 200
+        BevelOuter = bvNone
+        Caption = 'Front chamber'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 0
+        Visible = False
+      end
+      object pnlIntraVentCaption: TPanel
+        Left = 409
+        Height = 16
+        Top = 5
+        Width = 201
+        BevelOuter = bvNone
+        Caption = 'Intrachamber'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 1
+        Visible = False
+      end
+      object pnlRearVentCaption: TPanel
+        Left = 5
+        Height = 16
+        Top = 5
+        Width = 200
+        BevelOuter = bvNone
+        Caption = 'Rear chamber'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 5
+      end
+    end
+    object tabSignal: TTabSheet
+      Caption = 'Signal'
+      ClientHeight = 203
+      ClientWidth = 712
+      ImageIndex = 6
+      object Label11: TLabel
+        Left = 165
+        Height = 15
+        Top = 28
+        Width = 105
+        Caption = 'System input power'
+        ParentColor = False
+      end
+      object lblPower: TLabel
+        Cursor = crHandPoint
+        Left = 389
+        Height = 13
+        Top = 31
+        Width = 17
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label23: TLabel
+        Left = 165
+        Height = 15
+        Top = 68
+        Width = 85
+        Caption = 'Series resistance'
+        ParentColor = False
+      end
+      object Label12: TLabel
+        Left = 3
+        Height = 15
+        Top = 28
+        Width = 45
+        Caption = 'Distance'
+        ParentColor = False
+      end
+      object lblDistance: TLabel
+        Cursor = crHandPoint
+        Left = 129
+        Height = 13
+        Top = 31
+        Width = 17
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object lblRg: TLabel
+        Cursor = crHandPoint
+        Left = 389
+        Height = 13
+        Top = 71
+        Width = 29
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label37: TLabel
+        Left = 3
+        Height = 15
+        Top = 48
+        Width = 31
+        Caption = 'Angle'
+        ParentColor = False
+      end
+      object lblAngle: TLabel
+        Cursor = crHandPoint
+        Left = 129
+        Height = 13
+        Top = 51
+        Width = 26
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label44: TLabel
+        Left = 165
+        Height = 15
+        Top = 48
+        Width = 140
+        Caption = 'Driver input voltage (each)'
+        ParentColor = False
+      end
+      object lblInputVolts: TLabel
+        Cursor = crHandPoint
+        Left = 389
+        Height = 13
+        Top = 51
+        Width = 29
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object FlatPanel5: TPanel
+        Left = 0
+        Height = 19
+        Top = 1
+        Width = 151
+        BevelOuter = bvNone
+        Caption = 'Listening place'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 4
+      end
+      object FlatPanel6: TPanel
+        Left = 160
+        Height = 19
+        Top = 1
+        Width = 258
+        BevelOuter = bvNone
+        Caption = 'Signal source'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 6
+      end
+      object edPower: TEdit
+        Tag = 8
+        Left = 315
+        Height = 23
+        Top = 26
+        Width = 71
+        OnChange = edPowerChange
+        OnKeyDown = KeyDownSlide
+        TabOrder = 2
+        Text = 'edPower'
+      end
+      object edRg: TEdit
+        Tag = 5
+        Left = 315
+        Height = 23
+        Top = 66
+        Width = 71
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        TabOrder = 5
+        Text = 'edRg'
+      end
+      object edDist: TEdit
+        Tag = 1
+        Left = 55
+        Height = 23
+        Top = 26
+        Width = 71
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        TabOrder = 0
+        Text = 'edDist'
+      end
+      object edAngle: TEdit
+        Tag = 25
+        Left = 55
+        Height = 23
+        Top = 46
+        Width = 71
+        OnChange = ValueChanged
+        TabOrder = 1
+        Text = 'edAngle'
+      end
+      object edInputVolts: TEdit
+        Tag = 26
+        Left = 315
+        Height = 23
+        Top = 46
+        Width = 71
+        OnChange = edInputVoltsChange
+        OnKeyDown = KeyDownSlide
+        TabOrder = 3
+        Text = 'edInputVolts'
+      end
+    end
+    object tabFilter: TTabSheet
+      Caption = 'Filters'
+      ClientHeight = 203
+      ClientWidth = 712
+      ImageIndex = 7
+      object lstEQS: TCheckListBox
+        Left = 5
+        Height = 163
+        Top = 5
+        Width = 702
+        Align = alClient
+        BorderSpacing.Around = 5
+        ItemHeight = 0
+        OnClick = lstEQS1Click
+        OnDblClick = lstEQS1DblClick
+        OnItemClick = lstEQSItemClick
+        TabOrder = 0
+      end
+      object FlatPanel7: TPanel
+        Left = 0
+        Height = 30
+        Top = 173
+        Width = 712
+        Align = alBottom
+        AutoSize = True
+        BevelOuter = bvNone
+        ClientHeight = 30
+        ClientWidth = 712
+        TabOrder = 1
+        object btnAddEq: TSpeedButton
+          Left = 5
+          Height = 20
+          Top = 5
+          Width = 43
+          Align = alLeft
+          AutoSize = True
+          BorderSpacing.Around = 5
+          Caption = 'Add'
+          Flat = True
+          Font.Color = clBtnText
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          Glyph.Data = {@bin/TframeProject.btnAddEq.Glyph.Data.bin}
+          OnClick = btnAddEqClick
+          ParentFont = False
+        end
+        object btnDelEq: TSpeedButton
+          Left = 53
+          Height = 20
+          Top = 5
+          Width = 55
+          Align = alLeft
+          AutoSize = True
+          BorderSpacing.Around = 5
+          Caption = 'Delete'
+          Flat = True
+          Font.Color = clBtnText
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          Glyph.Data = {@bin/TframeProject.btnDelEq.Glyph.Data.bin}
+          OnClick = btnDelEqClick
+          ParentFont = False
+        end
+        object btnModifyEq: TSpeedButton
+          Left = 113
+          Height = 20
+          Top = 5
+          Width = 55
+          Align = alLeft
+          AutoSize = True
+          BorderSpacing.Around = 5
+          Caption = 'Modify'
+          Flat = True
+          Font.Color = clBtnText
+          Font.Height = -11
+          Font.Name = 'MS Sans Serif'
+          Glyph.Data = {@bin/TframeProject.btnModifyEq.Glyph.Data.bin}
+          OnClick = btnModifyEqClick
+          ParentFont = False
+        end
+      end
+    end
+    object tabAdvanced: TTabSheet
+      Caption = 'Advanced'
+      ClientHeight = 203
+      ClientWidth = 712
+      ImageIndex = 8
+      object chkSimVCInd: TCheckBox
+        Left = 358
+        Height = 19
+        Top = 16
+        Width = 181
+        Caption = 'Simulate voice coil inductance'
+        OnChange = chkSimVCIndChange
+        TabOrder = 0
+      end
+      object chkMakeFlat: TCheckBox
+        Left = 358
+        Height = 19
+        Top = 36
+        Width = 119
+        Caption = 'Force flat response'
+        OnChange = chkMakeFlatChange
+        TabOrder = 1
+      end
+      object chkTLPorts: TCheckBox
+        Left = 358
+        Height = 19
+        Top = 56
+        Width = 282
+        Caption = 'Use "transmission line"-model for port simulation'
+        OnChange = chkTLPortsChange
+        TabOrder = 2
+      end
+      object chkRgIsAtDriver: TCheckBox
+        Left = 358
+        Height = 19
+        Top = 76
+        Width = 115
+        Caption = 'Rg is at driver side'
+        OnChange = chkRgIsAtDriverChange
+        TabOrder = 3
+      end
+      object chkSPLisXmaxLimited: TCheckBox
+        Left = 358
+        Height = 19
+        Top = 96
+        Width = 156
+        Caption = 'SPL graph is Xmax limited'
+        OnChange = chkSPLisXmaxLimitedChange
+        TabOrder = 4
+      end
+      object Label18: TLabel
+        Left = 5
+        Height = 15
+        Top = 6
+        Width = 67
+        Caption = 'Temperature'
+        ParentColor = False
+      end
+      object edTemperature: TEdit
+        Tag = 10
+        Left = 5
+        Height = 23
+        Top = 21
+        Width = 82
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        TabOrder = 5
+        Text = 'edTemperature'
+      end
+      object lblTemp: TLabel
+        Cursor = crHandPoint
+        Left = 90
+        Height = 13
+        Top = 31
+        Width = 22
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object edHumidy: TEdit
+        Tag = 15
+        Left = 117
+        Height = 23
+        Top = 21
+        Width = 86
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        TabOrder = 6
+        Text = 'edHumidy'
+      end
+      object Label19: TLabel
+        Left = 117
+        Height = 15
+        Top = 6
+        Width = 92
+        Caption = 'Relative humidity'
+        ParentColor = False
+      end
+      object lblHumidy: TLabel
+        Cursor = crHandPoint
+        Left = 206
+        Height = 13
+        Top = 31
+        Width = 22
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object edAirPressure: TEdit
+        Tag = 11
+        Left = 233
+        Height = 23
+        Top = 21
+        Width = 86
+        OnChange = ValueChanged
+        OnKeyDown = KeyDownSlide
+        TabOrder = 7
+        Text = 'edAirPressure'
+      end
+      object Label20: TLabel
+        Left = 233
+        Height = 15
+        Top = 6
+        Width = 62
+        Caption = 'Air pressure'
+        ParentColor = False
+      end
+      object lblPressure: TLabel
+        Cursor = crHandPoint
+        Left = 322
+        Height = 13
+        Top = 31
+        Width = 22
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label40: TLabel
+        Left = 5
+        Height = 13
+        Top = 46
+        Width = 24
+        Caption = '---->'
+        Font.Height = -11
+        Font.Name = 'MS Sans Serif'
+        Font.Style = [fsBold]
+        ParentColor = False
+        ParentFont = False
+      end
+      object Label35: TLabel
+        Left = 5
+        Height = 15
+        Top = 59
+        Width = 78
+        Caption = 'Sound velocity'
+        ParentColor = False
+      end
+      object pnlAirSpeed: TPanel
+        Tag = 9
+        Left = 5
+        Height = 19
+        Top = 74
+        Width = 80
+        Alignment = taLeftJustify
+        BevelOuter = bvNone
+        TabOrder = 8
+      end
+      object lblAirSpeed: TLabel
+        Cursor = crHandPoint
+        Left = 86
+        Height = 13
+        Top = 80
+        Width = 27
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+      object Label21: TLabel
+        Left = 117
+        Height = 15
+        Top = 60
+        Width = 56
+        Caption = 'Air density'
+        ParentColor = False
+      end
+      object pnlAirDensity: TPanel
+        Tag = 23
+        Left = 117
+        Height = 19
+        Top = 74
+        Width = 86
+        Alignment = taLeftJustify
+        BevelOuter = bvNone
+        TabOrder = 9
+      end
+      object lblAirDensity: TLabel
+        Cursor = crHandPoint
+        Left = 206
+        Height = 13
+        Top = 80
+        Width = 47
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = UnitLabelClick
+      end
+    end
+    object tabProject: TTabSheet
+      Caption = 'Project'
+      ClientHeight = 203
+      ClientWidth = 712
+      object lbCreator: TLabel
+        Left = 1
+        Height = 15
+        Top = 6
+        Width = 39
+        Caption = 'Creator'
+        ParentColor = False
+      end
+      object lbCreated: TLabel
+        Left = 1
+        Height = 15
+        Top = 26
+        Width = 41
+        Caption = 'Created'
+        ParentColor = False
+      end
+      object lbModified: TLabel
+        Left = 1
+        Height = 15
+        Top = 46
+        Width = 48
+        Caption = 'Modified'
+        ParentColor = False
+      end
+      object lbDescr: TLabel
+        Left = 1
+        Height = 15
+        Top = 68
+        Width = 60
+        Caption = 'Description'
+        ParentColor = False
+      end
+      object memoDescription: TMemo
+        Left = 1
+        Height = 111
+        Top = 85
+        Width = 699
+        Anchors = [akTop, akLeft, akRight, akBottom]
+        TabOrder = 0
+      end
+      object pnlModified: TPanel
+        Left = 56
+        Height = 16
+        Top = 46
+        Width = 644
+        Alignment = taLeftJustify
+        Anchors = [akTop, akLeft, akRight]
+        BevelOuter = bvNone
+        BorderStyle = bsSingle
+        TabOrder = 1
+      end
+      object pnlCreated: TPanel
+        Left = 56
+        Height = 16
+        Top = 26
+        Width = 644
+        Alignment = taLeftJustify
+        Anchors = [akTop, akLeft, akRight]
+        BevelOuter = bvNone
+        BorderStyle = bsSingle
+        TabOrder = 2
+      end
+      object pnlCreator: TPanel
+        Left = 56
+        Height = 16
+        Top = 6
+        Width = 644
+        Alignment = taLeftJustify
+        Anchors = [akTop, akLeft, akRight]
+        BevelOuter = bvNone
+        BorderStyle = bsSingle
+        TabOrder = 3
+      end
+    end
+    object tabNoProject: TTabSheet
+      Caption = 'tabNoProject'
+      ClientHeight = 203
+      ClientWidth = 712
+      ImageIndex = 9
+      object Panel10: TPanel
+        Left = 0
+        Height = 203
+        Top = 0
+        Width = 712
+        Align = alClient
+        AutoSize = True
+        BevelOuter = bvNone
+        ClientHeight = 203
+        ClientWidth = 712
+        TabOrder = 0
+        object TBXLabel1: TLabel
+          Left = 0
+          Height = 15
+          Top = 0
+          Width = 91
+          Caption = 'No projects open'
+          ParentColor = False
+        end
+      end
+    end
+  end
+  object pnlSelector: TPanel
+    Left = 0
+    Height = 231
+    Top = 22
+    Width = 94
+    Align = alLeft
+    BevelOuter = bvNone
+    BorderWidth = 2
+    ClientHeight = 231
+    ClientWidth = 94
+    Constraints.MinWidth = 70
+    TabOrder = 1
+    object btnDriver: TSpeedButton
+      Left = 2
+      Height = 21
+      Top = 2
+      Width = 90
+      Align = alTop
+      Caption = 'Driver'
+      Down = True
+      Flat = True
+      GroupIndex = 1
+      OnClick = btnDriverClick
+    end
+    object btnPassiveRadiator: TSpeedButton
+      Left = 2
+      Height = 21
+      Top = 44
+      Width = 90
+      Align = alTop
+      Caption = 'Passive Radiator'
+      Flat = True
+      GroupIndex = 1
+      OnClick = btnPassiveRadiatorClick
+    end
+    object btnBox: TSpeedButton
+      Left = 2
+      Height = 21
+      Top = 23
+      Width = 90
+      Align = alTop
+      Caption = 'Box'
+      Flat = True
+      GroupIndex = 1
+      OnClick = btnBoxClick
+    end
+    object btnVents: TSpeedButton
+      Left = 2
+      Height = 21
+      Top = 65
+      Width = 90
+      Align = alTop
+      Caption = 'Vents'
+      Flat = True
+      GroupIndex = 1
+      OnClick = btnVentsClick
+    end
+    object btnFilters: TSpeedButton
+      Left = 2
+      Height = 21
+      Top = 86
+      Width = 90
+      Align = alTop
+      Caption = 'Filters'
+      Flat = True
+      GroupIndex = 1
+      OnClick = btnFiltersClick
+    end
+    object btnSignal: TSpeedButton
+      Left = 2
+      Height = 21
+      Top = 107
+      Width = 90
+      Align = alTop
+      Caption = 'Signal'
+      Flat = True
+      GroupIndex = 1
+      OnClick = btnSignalClick
+    end
+    object btnAdvanced: TSpeedButton
+      Left = 2
+      Height = 21
+      Top = 128
+      Width = 90
+      Align = alTop
+      Caption = 'Advanced'
+      Flat = True
+      GroupIndex = 1
+      OnClick = btnAdvancedClick
+    end
+    object btnProject: TSpeedButton
+      Left = 2
+      Height = 21
+      Top = 149
+      Width = 90
+      Align = alTop
+      Caption = 'Project'
+      Flat = True
+      GroupIndex = 1
+      OnClick = btnProjectClick
+    end
+    object pnlLineChooser: TPanel
+      Left = 2
+      Height = 28
+      Top = 201
+      Width = 90
+      Align = alBottom
+      BevelOuter = bvNone
+      ClientHeight = 28
+      ClientWidth = 90
+      TabOrder = 0
+      object Shape1: TShape
+        Left = 0
+        Height = 28
+        Top = 0
+        Width = 90
+        Align = alClient
+        Brush.Color = clForm
+        Pen.Color = clBtnShadow
+      end
+      object colorPanel: TPanel
+        Cursor = crHandPoint
+        Left = 2
+        Height = 22
+        Hint = 'line color for plot'
+        Top = 3
+        Width = 85
+        BevelOuter = bvNone
+        Caption = 'Color'
+        Color = clFuchsia
+        ParentColor = False
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 0
+        OnClick = colorPanelClick
+      end
+    end
+  end
+  object Panel3: TPanel
+    Left = 0
+    Height = 12
+    Top = 5
+    Width = 814
+    Align = alTop
+    Alignment = taLeftJustify
+    BorderSpacing.Top = 5
+    BorderSpacing.Bottom = 5
+    BevelOuter = bvNone
+    Caption = 'Project'
+    Font.Color = clActiveCaption
+    Font.Height = -12
+    Font.Style = [fsBold]
+    ParentFont = False
+    TabOrder = 2
+  end
+  object ColorDialog1: TColorDialog
+    Color = clBlack
+    CustomColors.Strings = ('ColorA=000000' 'ColorB=000080' 'ColorC=008000' 'ColorD=008080' 'ColorE=800000' 'ColorF=800080' 'ColorG=808000' 'ColorH=808080' 'ColorI=C0C0C0' 'ColorJ=0000FF' 'ColorK=00FF00' 'ColorL=00FFFF' 'ColorM=FF0000' 'ColorN=FF00FF' 'ColorO=FFFF00' 'ColorP=FFFFFF' 'ColorQ=C0DCC0' 'ColorR=F0CAA6' 'ColorS=F0FBFF' 'ColorT=A4A0A0')
+    left = 10
+    top = 180
+  end
+  object dlgSaveProject: TSaveDialog
+    Title = 'Save project...'
+    DefaultExt = '.wpr'
+    Filter = 'WinISD projects (*.wpr)|*.wpr'
+    Options = [ofPathMustExist, ofFileMustExist]
+    left = 675
+    top = 10
+  end
+  object RMenu: TPopupMenu
+    left = 715
+    top = 5
+    object Advancedsettings1: TMenuItem
+      Caption = 'Rear chamber'
+      Enabled = False
+      RightJustify = True
+    end
+    object Ql1: TMenuItem
+      Caption = 'Ql'
+      Enabled = False
+    end
+    object miQlr: TMenuItem
+      Caption = '5'
+      OnClick = miQlrClick
+    end
+    object Qa1: TMenuItem
+      Caption = 'Qa'
+      Enabled = False
+    end
+    object miQar: TMenuItem
+      Caption = '5'
+      OnClick = miQarClick
+    end
+    object mcQpr: TMenuItem
+      Caption = 'Qp'
+      Enabled = False
+    end
+    object miQpr: TMenuItem
+      Caption = '5'
+      OnClick = miQprClick
+    end
+    object mcQiclfr: TMenuItem
+      Caption = 'Qicl'
+      Enabled = False
+    end
+    object miQiclfr: TMenuItem
+      Caption = '100'
+      OnClick = miQiclfrClick
+    end
+  end
+  object FMenu: TPopupMenu
+    left = 745
+    top = 5
+    object MenuItem1: TMenuItem
+      Caption = 'Front chamber'
+      Enabled = False
+    end
+    object MenuItem2: TMenuItem
+      Caption = 'Ql'
+      Enabled = False
+    end
+    object miQlf: TMenuItem
+      Caption = '5'
+      OnClick = miQlfClick
+    end
+    object MenuItem4: TMenuItem
+      Caption = 'Qa'
+      Enabled = False
+    end
+    object miQaf: TMenuItem
+      Caption = '5'
+      OnClick = miQafClick
+    end
+    object MenuItem6: TMenuItem
+      Caption = 'Qp'
+      Enabled = False
+    end
+    object miQpf: TMenuItem
+      Caption = '5'
+      OnClick = miQpfClick
+    end
+    object Qiclfr1: TMenuItem
+      Caption = 'Qicl'
+      Enabled = False
+    end
+    object miQiclff: TMenuItem
+      Caption = '100'
+      OnClick = miQiclffClick
+    end
+  end
+end

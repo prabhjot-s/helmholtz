@@ -1,0 +1,870 @@
+object frmOptions: TfrmOptions
+  Left = 699
+  Height = 491
+  Top = 296
+  Width = 340
+  BorderStyle = bsSingle
+  BorderWidth = 5
+  Caption = 'Options'
+  ClientHeight = 491
+  ClientWidth = 340
+  Color = clWindow
+  Icon.Data = {@bin/TfrmOptions.frmOptions.Icon.Data.bin}
+  KeyPreview = True
+  OnCreate = FormCreate
+  OnKeyDown = FormKeyDown
+  ParentFont = True
+  LCLVersion = '1.6.0.2'
+  object pcConfig: TPageControl
+    Left = 5
+    Height = 448
+    Top = 5
+    Width = 330
+    ActivePage = tsGraph
+    Align = alClient
+    Anchors = []
+    TabIndex = 1
+    TabOrder = 0
+    object tsGeneral: TTabSheet
+      Caption = 'General'
+      ClientHeight = 411
+      ClientWidth = 300
+      object Label7: TLabel
+        Left = 4
+        Height = 15
+        Top = 8
+        Width = 53
+        Caption = 'Username'
+        ParentColor = False
+      end
+      object edUserName: TEdit
+        Left = 4
+        Height = 23
+        Top = 24
+        Width = 282
+        Anchors = [akTop, akLeft, akRight]
+        TabOrder = 0
+      end
+      object GroupBox1: TGroupBox
+        Left = 5
+        Height = 120
+        Top = 58
+        Width = 279
+        Caption = 'Environment'
+        ClientHeight = 100
+        ClientWidth = 275
+        TabOrder = 1
+        object Label2: TLabel
+          Left = 10
+          Height = 15
+          Top = 15
+          Width = 67
+          Caption = 'Temperature'
+          ParentColor = False
+        end
+        object Label11: TLabel
+          Left = 10
+          Height = 15
+          Top = 55
+          Width = 92
+          Caption = 'Relative humidity'
+          ParentColor = False
+        end
+        object Label15: TLabel
+          Left = 133
+          Height = 15
+          Top = 15
+          Width = 62
+          Caption = 'Air pressure'
+          ParentColor = False
+        end
+        object lblTemp: TLabel
+          Cursor = crHandPoint
+          Left = 89
+          Height = 13
+          Top = 35
+          Width = 22
+          AutoSize = False
+          Caption = '-'
+          ParentColor = False
+          OnClick = lblTempClick
+        end
+        object lblAirPressure: TLabel
+          Cursor = crHandPoint
+          Left = 212
+          Height = 13
+          Top = 35
+          Width = 22
+          AutoSize = False
+          Caption = '-'
+          ParentColor = False
+          OnClick = lblAirPressureClick
+        end
+        object lblAirSpeed: TLabel
+          Cursor = crHandPoint
+          Left = 212
+          Height = 13
+          Top = 75
+          Width = 32
+          AutoSize = False
+          Caption = '-'
+          ParentColor = False
+          OnClick = lblAirSpeedClick
+        end
+        object lblHumidy: TLabel
+          Cursor = crHandPoint
+          Left = 89
+          Height = 13
+          Top = 75
+          Width = 22
+          AutoSize = False
+          Caption = '-'
+          ParentColor = False
+          OnClick = lblHumidyClick
+        end
+        object edTemperature: TEdit
+          Tag = 10
+          Left = 10
+          Height = 23
+          Top = 30
+          Width = 76
+          OnChange = edTemperatureChange
+          OnExit = edTemperatureExit
+          TabOrder = 0
+        end
+        object edHumidy: TEdit
+          Tag = 15
+          Left = 10
+          Height = 23
+          Top = 70
+          Width = 76
+          OnChange = edHumidyChange
+          OnExit = edHumidyExit
+          TabOrder = 1
+        end
+        object edAirPressure: TEdit
+          Tag = 11
+          Left = 133
+          Height = 23
+          Top = 30
+          Width = 76
+          OnChange = edAirPressureChange
+          TabOrder = 2
+        end
+        object pnlAirspeed: TPanel
+          Tag = 9
+          Left = 133
+          Height = 21
+          Top = 70
+          Width = 76
+          Alignment = taLeftJustify
+          BevelOuter = bvNone
+          TabOrder = 3
+        end
+        object Label22: TLabel
+          Left = 133
+          Height = 15
+          Top = 55
+          Width = 78
+          Caption = 'Sound velocity'
+          ParentColor = False
+        end
+      end
+      object GroupBox2: TGroupBox
+        Left = 6
+        Height = 62
+        Top = 188
+        Width = 278
+        Caption = 'Units'
+        TabOrder = 2
+      end
+      object Button3: TButton
+        Left = 20
+        Height = 25
+        Top = 210
+        Width = 248
+        Caption = 'Reset to Metric (l, mm, ...)'
+        OnClick = Button3Click
+        TabOrder = 3
+      end
+    end
+    object tsGraph: TTabSheet
+      Caption = 'Plot Window'
+      ClientHeight = 420
+      ClientWidth = 322
+      object Label13: TLabel
+        Left = 5
+        Height = 15
+        Top = 30
+        Width = 45
+        Caption = '0 dB line'
+        ParentColor = False
+      end
+      object Label18: TLabel
+        Left = 5
+        Height = 15
+        Top = 50
+        Width = 47
+        Caption = '-3dB line'
+        ParentColor = False
+      end
+      object Label14: TLabel
+        Left = 165
+        Height = 15
+        Top = 30
+        Width = 57
+        Caption = 'Other lines'
+        ParentColor = False
+      end
+      object Label19: TLabel
+        Left = 5
+        Height = 15
+        Top = 70
+        Width = 64
+        Caption = 'Background'
+        ParentColor = False
+      end
+      object Label20: TLabel
+        Left = 165
+        Height = 15
+        Top = 50
+        Width = 33
+        Caption = 'Labels'
+        ParentColor = False
+      end
+      object dB: TLabel
+        Left = 235
+        Height = 15
+        Top = 185
+        Width = 14
+        Caption = 'dB'
+        ParentColor = False
+      end
+      object Label3: TLabel
+        Left = 235
+        Height = 15
+        Top = 245
+        Width = 14
+        Caption = 'dB'
+        ParentColor = False
+      end
+      object Label1: TLabel
+        Left = 235
+        Height = 15
+        Top = 165
+        Width = 14
+        Caption = 'Hz'
+        ParentColor = False
+      end
+      object lblConeExcursion: TLabel
+        Cursor = crHandPoint
+        Left = 235
+        Height = 13
+        Top = 265
+        Width = 26
+        AutoSize = False
+        Caption = 'mm'
+        ParentColor = False
+        OnClick = lblConeExcursionClick
+      end
+      object Label4: TLabel
+        Left = 235
+        Height = 15
+        Top = 285
+        Width = 25
+        Caption = 'ohm'
+        ParentColor = False
+      end
+      object Label8: TLabel
+        Left = 235
+        Height = 15
+        Top = 305
+        Width = 20
+        Caption = 'deg'
+        ParentColor = False
+      end
+      object Label9: TLabel
+        Left = 235
+        Height = 15
+        Top = 325
+        Width = 16
+        Caption = 'ms'
+        ParentColor = False
+      end
+      object Label10: TLabel
+        Left = 235
+        Height = 15
+        Top = 345
+        Width = 11
+        Caption = 'W'
+        ParentColor = False
+      end
+      object lblVelocity: TLabel
+        Cursor = crHandPoint
+        Left = 235
+        Height = 13
+        Top = 365
+        Width = 26
+        AutoSize = False
+        Caption = 'm/s'
+        ParentColor = False
+        OnClick = lblVelocityClick
+      end
+      object Label12: TLabel
+        Left = 235
+        Height = 15
+        Top = 225
+        Width = 20
+        Caption = 'deg'
+        ParentColor = False
+      end
+      object lblExcursionScale: TLabel
+        Cursor = crHandPoint
+        Left = 265
+        Height = 13
+        Top = 265
+        Width = 26
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = lblExcursionScaleClick
+      end
+      object lblVelocityScale: TLabel
+        Cursor = crHandPoint
+        Left = 265
+        Height = 13
+        Top = 365
+        Width = 26
+        AutoSize = False
+        Caption = '-'
+        ParentColor = False
+        OnClick = lblVelocityScaleClick
+      end
+      object Label21: TLabel
+        Left = 165
+        Height = 15
+        Top = 70
+        Width = 56
+        Caption = 'Xmax limit'
+        ParentColor = False
+      end
+      object Label16: TLabel
+        Left = 235
+        Height = 15
+        Top = 205
+        Width = 14
+        Caption = 'dB'
+        ParentColor = False
+      end
+      object Label17: TLabel
+        Cursor = crHandPoint
+        Left = 235
+        Height = 13
+        Top = 385
+        Width = 26
+        AutoSize = False
+        Caption = 'ms'
+        ParentColor = False
+        Visible = False
+        OnClick = lblVelocityClick
+      end
+      object edFreqStart: TEdit
+        Left = 115
+        Height = 16
+        Top = 160
+        Width = 56
+        AutoSize = False
+        TabOrder = 6
+      end
+      object edFreqEnd: TEdit
+        Left = 175
+        Height = 17
+        Top = 160
+        Width = 56
+        AutoSize = False
+        TabOrder = 7
+      end
+      object edGainEnd: TEdit
+        Left = 175
+        Height = 16
+        Top = 180
+        Width = 56
+        AutoSize = False
+        TabOrder = 8
+      end
+      object edGainStart: TEdit
+        Left = 115
+        Height = 16
+        Top = 180
+        Width = 56
+        AutoSize = False
+        TabOrder = 9
+      end
+      object edSPLEnd: TEdit
+        Left = 175
+        Height = 16
+        Top = 240
+        Width = 56
+        AutoSize = False
+        TabOrder = 14
+      end
+      object edSPLStart: TEdit
+        Left = 115
+        Height = 16
+        Top = 240
+        Width = 56
+        AutoSize = False
+        TabOrder = 15
+      end
+      object edExcursionStart: TEdit
+        Tag = 1
+        Left = 115
+        Height = 16
+        Top = 260
+        Width = 56
+        AutoSize = False
+        TabOrder = 16
+      end
+      object edExcursionEnd: TEdit
+        Tag = 1
+        Left = 175
+        Height = 16
+        Top = 260
+        Width = 56
+        AutoSize = False
+        TabOrder = 17
+      end
+      object edImpedanceStart: TEdit
+        Left = 115
+        Height = 16
+        Top = 280
+        Width = 56
+        AutoSize = False
+        TabOrder = 18
+      end
+      object edImpedanceEnd: TEdit
+        Left = 175
+        Height = 16
+        Top = 280
+        Width = 56
+        AutoSize = False
+        TabOrder = 19
+      end
+      object edImpedancePhaseStart: TEdit
+        Left = 115
+        Height = 16
+        Top = 300
+        Width = 56
+        AutoSize = False
+        TabOrder = 20
+      end
+      object edImpedancePhaseEnd: TEdit
+        Left = 175
+        Height = 16
+        Top = 300
+        Width = 56
+        AutoSize = False
+        TabOrder = 21
+      end
+      object edDelayStart: TEdit
+        Left = 115
+        Height = 16
+        Top = 320
+        Width = 56
+        AutoSize = False
+        TabOrder = 22
+      end
+      object edDelayEnd: TEdit
+        Left = 175
+        Height = 16
+        Top = 320
+        Width = 56
+        AutoSize = False
+        TabOrder = 23
+      end
+      object edMaxPowerStart: TEdit
+        Left = 115
+        Height = 16
+        Top = 340
+        Width = 56
+        AutoSize = False
+        TabOrder = 24
+      end
+      object edMaxPowerEnd: TEdit
+        Left = 175
+        Height = 16
+        Top = 340
+        Width = 56
+        AutoSize = False
+        TabOrder = 25
+      end
+      object edVelocityStart: TEdit
+        Tag = 9
+        Left = 115
+        Height = 16
+        Top = 360
+        Width = 56
+        AutoSize = False
+        TabOrder = 26
+      end
+      object edVelocityEnd: TEdit
+        Tag = 9
+        Left = 175
+        Height = 16
+        Top = 360
+        Width = 56
+        AutoSize = False
+        TabOrder = 27
+      end
+      object edGainPhaseStart: TEdit
+        Left = 115
+        Height = 16
+        Top = 220
+        Width = 56
+        AutoSize = False
+        TabOrder = 28
+      end
+      object edGainPhaseEnd: TEdit
+        Left = 175
+        Height = 16
+        Top = 220
+        Width = 56
+        AutoSize = False
+        TabOrder = 29
+      end
+      object edEQtfmagmin: TEdit
+        Left = 115
+        Height = 16
+        Top = 200
+        Width = 56
+        AutoSize = False
+        TabOrder = 31
+      end
+      object edEQtfmagmax: TEdit
+        Left = 175
+        Height = 16
+        Top = 200
+        Width = 56
+        AutoSize = False
+        TabOrder = 32
+      end
+      object Edit1: TEdit
+        Tag = 9
+        Left = 115
+        Height = 16
+        Top = 380
+        Width = 56
+        AutoSize = False
+        TabOrder = 33
+        Visible = False
+      end
+      object Edit2: TEdit
+        Tag = 9
+        Left = 175
+        Height = 16
+        Top = 380
+        Width = 56
+        AutoSize = False
+        TabOrder = 34
+        Visible = False
+      end
+      object Panel2: TPanel
+        Left = 5
+        Height = 16
+        Top = 5
+        Width = 308
+        Alignment = taLeftJustify
+        Anchors = [akTop, akLeft, akRight]
+        BevelOuter = bvNone
+        Caption = 'Colors'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 0
+      end
+      object color0dB: TPanel
+        Cursor = crHandPoint
+        Left = 80
+        Height = 17
+        Hint = 'Click to change color'
+        Top = 26
+        Width = 51
+        BevelOuter = bvLowered
+        Caption = 'Change'
+        Color = clFuchsia
+        ParentColor = False
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 1
+        OnClick = color0dBClick
+      end
+      object color3dB: TPanel
+        Cursor = crHandPoint
+        Left = 80
+        Height = 17
+        Hint = 'Click to change color'
+        Top = 46
+        Width = 51
+        BevelOuter = bvLowered
+        Caption = 'Change'
+        Color = clFuchsia
+        ParentColor = False
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 2
+        OnClick = color3dBClick
+      end
+      object colorOther: TPanel
+        Cursor = crHandPoint
+        Left = 240
+        Height = 17
+        Hint = 'Click to change color'
+        Top = 26
+        Width = 51
+        BevelOuter = bvLowered
+        Caption = 'Change'
+        Color = clFuchsia
+        ParentColor = False
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 3
+        OnClick = colorOtherClick
+      end
+      object colorBack: TPanel
+        Cursor = crHandPoint
+        Left = 80
+        Height = 17
+        Hint = 'Click to change color'
+        Top = 66
+        Width = 51
+        BevelOuter = bvLowered
+        Caption = 'Change'
+        Color = clFuchsia
+        ParentColor = False
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 4
+        OnClick = colorBackClick
+      end
+      object colorLabel: TPanel
+        Cursor = crHandPoint
+        Left = 240
+        Height = 17
+        Hint = 'Click to change color'
+        Top = 46
+        Width = 51
+        BevelOuter = bvLowered
+        Caption = 'Change'
+        Color = clFuchsia
+        ParentColor = False
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 5
+        OnClick = colorLabelClick
+      end
+      object Panel4: TPanel
+        Left = 5
+        Height = 16
+        Top = 110
+        Width = 303
+        Alignment = taLeftJustify
+        Anchors = [akTop, akLeft, akRight]
+        BevelOuter = bvNone
+        Caption = 'Limits'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 10
+      end
+      object Panel5: TPanel
+        Left = 115
+        Height = 16
+        Top = 140
+        Width = 56
+        BevelOuter = bvNone
+        Caption = 'Start'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 11
+      end
+      object Panel6: TPanel
+        Left = 175
+        Height = 16
+        Top = 140
+        Width = 56
+        BevelOuter = bvNone
+        Caption = 'End'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 12
+      end
+      object Panel7: TPanel
+        Left = 235
+        Height = 16
+        Top = 140
+        Width = 51
+        BevelOuter = bvNone
+        Caption = 'Unit'
+        Color = clBtnFace
+        ParentColor = False
+        TabOrder = 13
+      end
+      object colorXmaxLine: TPanel
+        Cursor = crHandPoint
+        Left = 240
+        Height = 17
+        Hint = 'Click to change color'
+        Top = 66
+        Width = 51
+        BevelOuter = bvLowered
+        Caption = 'Change'
+        Color = clFuchsia
+        ParentColor = False
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 30
+        OnClick = colorXmaxLineClick
+      end
+      object Panel8: TLabel
+        Left = 5
+        Height = 15
+        Top = 160
+        Width = 88
+        Caption = 'Frequency range'
+        ParentColor = False
+      end
+      object pnlGain: TLabel
+        Left = 5
+        Height = 15
+        Top = 180
+        Width = 109
+        Caption = 'Transfer func. magn.'
+        ParentColor = False
+      end
+      object Panel10: TLabel
+        Left = 5
+        Height = 15
+        Top = 200
+        Width = 112
+        Caption = 'EQ transfer func mag'
+        ParentColor = False
+      end
+      object Panel3: TLabel
+        Left = 5
+        Height = 15
+        Top = 220
+        Width = 106
+        Caption = 'Transfer func. phase'
+        ParentColor = False
+      end
+      object pnlSPL: TLabel
+        Left = 5
+        Height = 15
+        Top = 240
+        Width = 19
+        Caption = 'SPL'
+        ParentColor = False
+      end
+      object pnlExcursion: TLabel
+        Left = 5
+        Height = 15
+        Top = 260
+        Width = 81
+        Caption = 'Cone excursion'
+        ParentColor = False
+      end
+      object pnlImpedance: TLabel
+        Left = 5
+        Height = 15
+        Top = 280
+        Width = 59
+        Caption = 'Impedance'
+        ParentColor = False
+      end
+      object pnlPhase: TLabel
+        Left = 5
+        Height = 15
+        Top = 300
+        Width = 93
+        Caption = 'Impedance phase'
+        ParentColor = False
+      end
+      object pnlDelay: TLabel
+        Left = 5
+        Height = 15
+        Top = 320
+        Width = 64
+        Caption = 'Group delay'
+        ParentColor = False
+      end
+      object pnlMaxPower: TLabel
+        Left = 5
+        Height = 15
+        Top = 340
+        Width = 90
+        Caption = 'Maximum power'
+        ParentColor = False
+      end
+      object pnlVelocity: TLabel
+        Left = 5
+        Height = 15
+        Top = 360
+        Width = 59
+        Caption = 'Air velocity'
+        ParentColor = False
+      end
+      object pnlStepTime: TLabel
+        Left = 5
+        Height = 15
+        Top = 380
+        Width = 73
+        Caption = 'Step response'
+        ParentColor = False
+        Visible = False
+      end
+    end
+  end
+  object Panel1: TPanel
+    Left = 5
+    Height = 28
+    Top = 458
+    Width = 330
+    Align = alBottom
+    Anchors = []
+    BorderSpacing.Top = 5
+    BevelOuter = bvNone
+    ClientHeight = 28
+    ClientWidth = 330
+    TabOrder = 1
+    object Button2: TSpeedButton
+      Left = 165
+      Height = 26
+      Hint = '''OK'' accept changes'
+      Top = 0
+      Width = 80
+      Anchors = [akTop, akRight]
+      Caption = 'OK'
+      Glyph.Data = {@bin/TfrmOptions.Button2.Glyph.Data.bin}
+      OnClick = Button2Click
+      ShowHint = True
+      ParentShowHint = False
+    end
+    object Button1: TSpeedButton
+      Left = 246
+      Height = 26
+      Hint = '''Cancel'' rejects changes'
+      Top = 0
+      Width = 80
+      Anchors = [akTop, akRight]
+      Caption = 'Cancel'
+      Glyph.Data = {@bin/TfrmOptions.Button1.Glyph.Data.bin}
+      OnClick = Button1Click
+      ShowHint = True
+      ParentShowHint = False
+    end
+  end
+  object ColorDialog1: TColorDialog
+    Color = clBlack
+    CustomColors.Strings = ('ColorA=000000' 'ColorB=000080' 'ColorC=008000' 'ColorD=008080' 'ColorE=800000' 'ColorF=800080' 'ColorG=808000' 'ColorH=808080' 'ColorI=C0C0C0' 'ColorJ=0000FF' 'ColorK=00FF00' 'ColorL=00FFFF' 'ColorM=FF0000' 'ColorN=FF00FF' 'ColorO=FFFF00' 'ColorP=FFFFFF' 'ColorQ=C0DCC0' 'ColorR=F0CAA6' 'ColorS=F0FBFF' 'ColorT=A4A0A0')
+    left = 16
+    top = 456
+  end
+end

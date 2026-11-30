@@ -1,0 +1,55 @@
+object framePlotWindow: TframePlotWindow
+  Left = 0
+  Height = 270
+  Top = 0
+  Width = 443
+  Align = alClient
+  Anchors = []
+  AutoSize = True
+  ClientHeight = 270
+  ClientWidth = 443
+  TabOrder = 0
+  DesignLeft = 888
+  DesignTop = 273
+  object Panel1: TPanel
+    Left = 0
+    Height = 16
+    Top = 5
+    Width = 443
+    Align = alTop
+    Alignment = taLeftJustify
+    BorderSpacing.Top = 5
+    BorderSpacing.Bottom = 5
+    BevelOuter = bvNone
+    Caption = 'Graph'
+    Font.Color = clActiveCaption
+    Font.Height = -12
+    Font.Style = [fsBold]
+    ParentFont = False
+    TabOrder = 0
+  end
+  object Panel2: TPanel
+    Left = 0
+    Height = 244
+    Top = 26
+    Width = 443
+    Align = alClient
+    BevelOuter = bvNone
+    ClientHeight = 244
+    ClientWidth = 443
+    TabOrder = 1
+    object pboxPlot: TPaintBox
+      Left = 0
+      Height = 244
+      Top = 0
+      Width = 443
+      Align = alClient
+      Font.Height = -11
+      ParentFont = False
+      OnDblClick = pboxPlotDblClick
+      OnMouseDown = pboxPlotMouseDown
+      OnMouseMove = pboxPlotMouseMove
+      OnPaint = pboxPlotPaint
+    end
+  end
+end

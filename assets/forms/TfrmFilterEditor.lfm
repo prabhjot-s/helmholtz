@@ -1,0 +1,211 @@
+object frmFilterEditor: TfrmFilterEditor
+  Left = 758
+  Height = 208
+  Top = 335
+  Width = 352
+  BorderIcons = [biSystemMenu, biMinimize]
+  BorderStyle = bsSingle
+  BorderWidth = 5
+  Caption = 'Filter Editor'
+  ClientHeight = 208
+  ClientWidth = 352
+  Color = clWindow
+  Font.Height = -11
+  Font.Name = 'MS Sans Serif'
+  FormStyle = fsStayOnTop
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  Position = poDefault
+  LCLVersion = '1.6.0.2'
+  Visible = True
+  object Panel1: TPanel
+    Left = 5
+    Height = 166
+    Top = 5
+    Width = 342
+    Align = alClient
+    BevelOuter = bvNone
+    ClientHeight = 166
+    ClientWidth = 342
+    TabOrder = 0
+    object Label1: TLabel
+      Left = 8
+      Height = 13
+      Top = 8
+      Width = 45
+      Caption = 'Filter type'
+      ParentColor = False
+    end
+    object lblPar1: TLabel
+      Left = 8
+      Height = 13
+      Top = 100
+      Width = 22
+      Caption = 'Par1'
+      ParentColor = False
+    end
+    object lblPar2: TLabel
+      Left = 8
+      Height = 13
+      Top = 132
+      Width = 22
+      Caption = 'Par2'
+      ParentColor = False
+    end
+    object lblPar3: TLabel
+      Left = 176
+      Height = 13
+      Top = 100
+      Width = 22
+      Caption = 'Par3'
+      ParentColor = False
+    end
+    object lblPar4: TLabel
+      Left = 176
+      Height = 13
+      Top = 132
+      Width = 22
+      Caption = 'Par4'
+      ParentColor = False
+    end
+    object lblPar1Unit: TLabel
+      Left = 136
+      Height = 13
+      Top = 100
+      Width = 25
+      AutoSize = False
+      Caption = '-'
+      ParentColor = False
+    end
+    object lblPar2Unit: TLabel
+      Left = 136
+      Height = 13
+      Top = 132
+      Width = 25
+      AutoSize = False
+      Caption = '-'
+      ParentColor = False
+    end
+    object lblPar3Unit: TLabel
+      Left = 304
+      Height = 13
+      Top = 100
+      Width = 25
+      AutoSize = False
+      Caption = '-'
+      ParentColor = False
+    end
+    object lblPar4Unit: TLabel
+      Left = 304
+      Height = 13
+      Top = 132
+      Width = 25
+      AutoSize = False
+      Caption = '-'
+      ParentColor = False
+    end
+    object lblSubType: TLabel
+      Left = 8
+      Height = 13
+      Top = 48
+      Width = 39
+      Caption = 'Subtype'
+      ParentColor = False
+    end
+    object cbType: TComboBox
+      Left = 8
+      Height = 21
+      Top = 24
+      Width = 217
+      ItemHeight = 13
+      OnChange = cbTypeChange
+      Style = csDropDownList
+      TabOrder = 0
+    end
+    object cbSubType: TComboBox
+      Left = 8
+      Height = 21
+      Top = 64
+      Width = 217
+      ItemHeight = 13
+      OnChange = cbSubTypeChange
+      Style = csDropDownList
+      TabOrder = 1
+    end
+    object edPar1: TEdit
+      Left = 80
+      Height = 21
+      Top = 96
+      Width = 49
+      OnChange = edPar1Change
+      TabOrder = 2
+      Text = 'edPar1'
+    end
+    object edPar2: TEdit
+      Left = 80
+      Height = 21
+      Top = 128
+      Width = 49
+      OnChange = edPar2Change
+      TabOrder = 3
+      Text = 'edPar2'
+    end
+    object edPar3: TEdit
+      Left = 248
+      Height = 21
+      Top = 96
+      Width = 49
+      OnChange = edPar3Change
+      TabOrder = 4
+      Text = 'edPar3'
+    end
+    object edPar4: TEdit
+      Left = 248
+      Height = 21
+      Top = 128
+      Width = 49
+      OnChange = edPar4Change
+      TabOrder = 5
+      Text = 'edPar4'
+    end
+  end
+  object Panel2: TPanel
+    Left = 5
+    Height = 32
+    Top = 171
+    Width = 342
+    Align = alBottom
+    BevelOuter = bvNone
+    ClientHeight = 32
+    ClientWidth = 342
+    TabOrder = 1
+    object btnAdd: TSpeedButton
+      Left = 166
+      Height = 21
+      Top = 5
+      Width = 90
+      Anchors = [akTop, akRight]
+      Caption = 'Add'
+      Font.Color = clBtnText
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Glyph.Data = {@bin/TfrmFilterEditor.btnAdd.Glyph.Data.bin}
+      OnClick = btnAddClick
+      ParentFont = False
+    end
+    object btnCancel: TSpeedButton
+      Left = 260
+      Height = 21
+      Top = 5
+      Width = 75
+      Anchors = [akTop, akRight]
+      Caption = 'Cancel'
+      Font.Color = clBtnText
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      OnClick = btnCancelClick
+      ParentFont = False
+    end
+  end
+end

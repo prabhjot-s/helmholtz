@@ -1,0 +1,1936 @@
+object frmDriverEditor: TfrmDriverEditor
+  Left = 771
+  Height = 453
+  Top = 461
+  Width = 594
+  HelpContext = 4
+  BorderIcons = [biSystemMenu, biMinimize]
+  BorderStyle = bsSingle
+  BorderWidth = 5
+  Caption = 'Driver editor'
+  ClientHeight = 453
+  ClientWidth = 594
+  Color = clWindow
+  Font.Height = -11
+  Font.Name = 'MS Sans Serif'
+  Icon.Data = {@bin/TfrmDriverEditor.frmDriverEditor.Icon.Data.bin}
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnShow = FormShow
+  Position = poDefault
+  ShowHint = True
+  LCLVersion = '1.6.0.2'
+  Visible = True
+  object Panel1: TPanel
+    Left = 5
+    Height = 406
+    Top = 5
+    Width = 584
+    Align = alClient
+    BevelOuter = bvNone
+    BorderWidth = 2
+    ClientHeight = 406
+    ClientWidth = 584
+    TabOrder = 0
+    object Label55: TLabel
+      Left = 28
+      Height = 13
+      Top = 390
+      Width = 37
+      Anchors = [akLeft, akBottom]
+      Caption = 'Entered'
+      ParentColor = False
+    end
+    object Label56: TLabel
+      Left = 104
+      Height = 13
+      Top = 390
+      Width = 50
+      Anchors = [akLeft, akBottom]
+      Caption = 'Calculated'
+      ParentColor = False
+    end
+    object Label57: TLabel
+      Left = 180
+      Height = 13
+      Top = 390
+      Width = 62
+      Anchors = [akLeft, akBottom]
+      Caption = 'Not available'
+      ParentColor = False
+    end
+    object pgDriverData: TPageControl
+      Left = 0
+      Height = 382
+      Top = 4
+      Width = 576
+      ActivePage = tabGeneral
+      Anchors = [akTop, akLeft, akRight, akBottom]
+      TabIndex = 0
+      TabOrder = 0
+      object tabGeneral: TTabSheet
+        Caption = 'General'
+        ClientHeight = 356
+        ClientWidth = 568
+        object Label20: TLabel
+          Left = 5
+          Height = 13
+          Top = 85
+          Width = 81
+          Caption = 'Data provided by'
+          ParentColor = False
+        end
+        object Label21: TLabel
+          Left = 5
+          Height = 13
+          Top = 5
+          Width = 63
+          Caption = 'Manufacturer'
+          ParentColor = False
+        end
+        object Label22: TLabel
+          Left = 5
+          Height = 13
+          Top = 45
+          Width = 28
+          Caption = 'Brand'
+          ParentColor = False
+        end
+        object Label23: TLabel
+          Left = 135
+          Height = 13
+          Top = 45
+          Width = 29
+          Caption = 'Model'
+          ParentColor = False
+        end
+        object Label24: TLabel
+          Left = 5
+          Height = 13
+          Top = 130
+          Width = 44
+          Caption = 'Comment'
+          ParentColor = False
+        end
+        object Label17: TLabel
+          Left = 477
+          Height = 13
+          Top = 86
+          Width = 56
+          Anchors = [akTop, akRight]
+          Caption = 'Date added'
+          ParentColor = False
+        end
+        object edUser: TEdit
+          Left = 5
+          Height = 21
+          Top = 100
+          Width = 460
+          Anchors = [akTop, akLeft, akRight]
+          TabOrder = 3
+          Text = 'edUser'
+        end
+        object edManufacturer: TEdit
+          Left = 5
+          Height = 21
+          Top = 20
+          Width = 554
+          Anchors = [akTop, akLeft, akRight]
+          TabOrder = 0
+          Text = 'edManufacturer'
+        end
+        object edBrand: TEdit
+          Left = 5
+          Height = 21
+          Top = 60
+          Width = 121
+          TabOrder = 1
+          Text = 'edBrand'
+        end
+        object edModel: TEdit
+          Left = 135
+          Height = 21
+          Top = 60
+          Width = 424
+          Anchors = [akTop, akLeft, akRight]
+          TabOrder = 2
+          Text = 'edModel'
+        end
+        object edDate: TEdit
+          Left = 473
+          Height = 21
+          Top = 100
+          Width = 86
+          Anchors = [akTop, akRight]
+          TabOrder = 4
+          Text = 'edDate'
+        end
+        object memoComment: TMemo
+          Left = 5
+          Height = 174
+          Top = 149
+          Width = 554
+          Anchors = [akTop, akLeft, akRight, akBottom]
+          TabOrder = 5
+        end
+      end
+      object tabParameters: TTabSheet
+        Caption = 'Parameters'
+        ClientHeight = 346
+        ClientWidth = 548
+        ImageIndex = 1
+        object Label25: TLabel
+          Left = 5
+          Height = 13
+          Top = 35
+          Width = 19
+          Caption = 'Qes'
+          ParentColor = False
+        end
+        object Label26: TLabel
+          Left = 170
+          Height = 13
+          Top = 35
+          Width = 21
+          Caption = 'Qms'
+          ParentColor = False
+        end
+        object Label27: TLabel
+          Left = 305
+          Height = 13
+          Top = 35
+          Width = 16
+          Caption = 'Qts'
+          ParentColor = False
+        end
+        object Label28: TLabel
+          Left = 425
+          Height = 13
+          Top = 105
+          Width = 14
+          Caption = 'Re'
+          ParentColor = False
+        end
+        object Label29: TLabel
+          Left = 300
+          Height = 13
+          Top = 125
+          Width = 12
+          Caption = 'Le'
+          ParentColor = False
+        end
+        object Label30: TLabel
+          Left = 5
+          Height = 13
+          Top = 125
+          Width = 13
+          Caption = 'BL'
+          ParentColor = False
+        end
+        object Label31: TLabel
+          Left = 5
+          Height = 13
+          Top = 55
+          Width = 18
+          Caption = 'Vas'
+          ParentColor = False
+        end
+        object Label32: TLabel
+          Left = 430
+          Height = 13
+          Top = 35
+          Width = 11
+          Caption = 'Fs'
+          ParentColor = False
+        end
+        object Label33: TLabel
+          Left = 170
+          Height = 13
+          Top = 215
+          Width = 13
+          Caption = 'Pe'
+          ParentColor = False
+        end
+        object Label34: TLabel
+          Left = 5
+          Height = 13
+          Top = 105
+          Width = 22
+          Caption = 'Mms'
+          ParentColor = False
+        end
+        object Label35: TLabel
+          Left = 170
+          Height = 13
+          Top = 105
+          Width = 20
+          Caption = 'Cms'
+          ParentColor = False
+        end
+        object Label36: TLabel
+          Left = 300
+          Height = 13
+          Top = 105
+          Width = 21
+          Caption = 'Rms'
+          ParentColor = False
+        end
+        object Label37: TLabel
+          Left = 5
+          Height = 13
+          Top = 195
+          Width = 26
+          Caption = 'Xmax'
+          ParentColor = False
+        end
+        object Label38: TLabel
+          Left = 425
+          Height = 13
+          Top = 125
+          Width = 13
+          Caption = 'Sd'
+          ParentColor = False
+        end
+        object Label39: TLabel
+          Left = 430
+          Height = 13
+          Top = 195
+          Width = 13
+          Caption = 'Vd'
+          ParentColor = False
+        end
+        object Label40: TLabel
+          Left = 5
+          Height = 13
+          Top = 265
+          Width = 12
+          Caption = 'no'
+          ParentColor = False
+        end
+        object Label42: TLabel
+          Left = 170
+          Height = 13
+          Top = 125
+          Width = 14
+          Caption = 'Dd'
+          ParentColor = False
+        end
+        object lblFs: TLabel
+          Cursor = crHandPoint
+          Left = 525
+          Height = 13
+          Top = 36
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblFsClick
+        end
+        object lblRe: TLabel
+          Cursor = crHandPoint
+          Left = 525
+          Height = 11
+          Top = 108
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblReClick
+        end
+        object lblXmax: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 11
+          Top = 195
+          Width = 21
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblXmaxClick
+        end
+        object lblLe: TLabel
+          Cursor = crHandPoint
+          Left = 395
+          Height = 11
+          Top = 128
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblLeClick
+        end
+        object Label19: TLabel
+          Cursor = crHandPoint
+          Left = 145
+          Height = 11
+          Top = 195
+          Width = 21
+          AutoSize = False
+          Caption = 'peak'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+        end
+        object lblSd: TLabel
+          Cursor = crHandPoint
+          Left = 525
+          Height = 10
+          Top = 126
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblSdClick
+        end
+        object lblPe: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 10
+          Top = 218
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblPeClick
+        end
+        object lblSPL: TLabel
+          Cursor = crHandPoint
+          Left = 525
+          Height = 10
+          Top = 268
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblSPLClick
+        end
+        object lblVas: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 13
+          Top = 55
+          Width = 31
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblVasClick
+        end
+        object Znom: TLabel
+          Left = 170
+          Height = 13
+          Top = 265
+          Width = 27
+          Caption = 'Znom'
+          ParentColor = False
+        end
+        object lblZ: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 11
+          Top = 268
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblZClick
+        end
+        object lblMms: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 11
+          Top = 105
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblMmsClick
+        end
+        object lblCms: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 11
+          Top = 105
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblCmsClick
+        end
+        object lblRms: TLabel
+          Cursor = crHandPoint
+          Left = 395
+          Height = 11
+          Top = 105
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblRmsClick
+        end
+        object lblDd: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 11
+          Top = 125
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblDdClick
+        end
+        object lblVd: TLabel
+          Cursor = crHandPoint
+          Left = 525
+          Height = 11
+          Top = 195
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblVdClick
+        end
+        object Label9: TLabel
+          Left = 170
+          Height = 13
+          Top = 195
+          Width = 14
+          Caption = 'Hc'
+          ParentColor = False
+        end
+        object Label10: TLabel
+          Left = 305
+          Height = 13
+          Top = 195
+          Width = 14
+          Caption = 'Hg'
+          ParentColor = False
+        end
+        object Label11: TLabel
+          Left = 5
+          Height = 13
+          Top = 215
+          Width = 19
+          Caption = 'Xlim'
+          ParentColor = False
+        end
+        object lblXlim: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 11
+          Top = 215
+          Width = 21
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblXlimClick
+        end
+        object Label15: TLabel
+          Left = 430
+          Height = 13
+          Top = 265
+          Width = 20
+          Caption = 'SPL'
+          ParentColor = False
+        end
+        object Label16: TLabel
+          Left = 300
+          Height = 13
+          Top = 265
+          Width = 28
+          Caption = 'USPL'
+          ParentColor = False
+        end
+        object numVC: TLabel
+          Left = 5
+          Height = 13
+          Top = 285
+          Width = 48
+          Caption = 'Voicecoils'
+          ParentColor = False
+        end
+        object lblHc: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 10
+          Top = 198
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblHcClick
+        end
+        object lblHg: TLabel
+          Cursor = crHandPoint
+          Left = 395
+          Height = 10
+          Top = 198
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblHgClick
+        end
+        object lblUSPL: TLabel
+          Cursor = crHandPoint
+          Left = 395
+          Height = 10
+          Top = 268
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblUSPLClick
+        end
+        object lblNo: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 11
+          Top = 270
+          Width = 21
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblNoClick
+        end
+        object Label13: TLabel
+          Left = 170
+          Height = 13
+          Top = 145
+          Width = 19
+          Caption = 'KLe'
+          ParentColor = False
+        end
+        object Label50: TLabel
+          Left = 5
+          Height = 13
+          Top = 145
+          Width = 15
+          Caption = 'fLe'
+          ParentColor = False
+        end
+        object lblfLe: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 11
+          Top = 148
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblfLeClick
+        end
+        object lblKLe: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 11
+          Top = 148
+          Width = 46
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblKLeClick
+        end
+        object lblBl: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 11
+          Top = 125
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblBlClick
+        end
+        object Label53: TLabel
+          Left = 4
+          Height = 13
+          Top = 304
+          Width = 54
+          Caption = 'Connection'
+          ParentColor = False
+        end
+        object Panel3: TPanel
+          Left = 5
+          Height = 16
+          Top = 5
+          Width = 530
+          Anchors = [akTop, akLeft, akRight]
+          BevelOuter = bvNone
+          Caption = 'Thiele/Small parameters'
+          Color = clBtnFace
+          ParentColor = False
+          TabOrder = 26
+        end
+        object Panel4: TPanel
+          Left = 5
+          Height = 16
+          Top = 75
+          Width = 530
+          Anchors = [akTop, akLeft, akRight]
+          BevelOuter = bvNone
+          Caption = 'Electro-Mechanical parameters'
+          Color = clBtnFace
+          ParentColor = False
+          TabOrder = 27
+        end
+        object Panel5: TPanel
+          Left = 5
+          Height = 16
+          Top = 165
+          Width = 530
+          Anchors = [akTop, akLeft, akRight]
+          BevelOuter = bvNone
+          Caption = 'Large-Signal parameters'
+          Color = clBtnFace
+          ParentColor = False
+          TabOrder = 28
+        end
+        object Panel6: TPanel
+          Left = 5
+          Height = 16
+          Top = 235
+          Width = 530
+          Anchors = [akTop, akLeft, akRight]
+          BevelOuter = bvNone
+          Caption = 'Miscellaneous parameters'
+          Color = clBtnFace
+          ParentColor = False
+          TabOrder = 29
+        end
+        object edQes: TEdit
+          Left = 60
+          Height = 21
+          Top = 30
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 0
+          Text = 'edQes'
+        end
+        object edQms: TEdit
+          Left = 200
+          Height = 21
+          Top = 30
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 1
+          Text = 'edQms'
+        end
+        object edQts: TEdit
+          Left = 330
+          Height = 21
+          Top = 30
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 2
+          Text = 'edQts'
+        end
+        object edRe: TEdit
+          Tag = 5
+          Left = 460
+          Height = 21
+          Top = 100
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 8
+          Text = 'edRe'
+        end
+        object edVas: TEdit
+          Tag = 2
+          Left = 60
+          Height = 21
+          Top = 50
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 4
+          Text = 'edVas'
+        end
+        object edMms: TEdit
+          Tag = 12
+          Left = 60
+          Height = 21
+          Top = 100
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 5
+          Text = 'edMms'
+        end
+        object edXmax: TEdit
+          Tag = 1
+          Left = 60
+          Height = 21
+          Top = 190
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 15
+          Text = 'edXmax'
+        end
+        object edDd: TEdit
+          Tag = 1
+          Left = 200
+          Height = 21
+          Hint = 'Driver cone diameter'
+          Top = 120
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 10
+          Text = 'edDd'
+        end
+        object edCms: TEdit
+          Tag = 14
+          Left = 200
+          Height = 21
+          Top = 100
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 6
+          Text = 'edCms'
+        end
+        object edFs: TEdit
+          Tag = 4
+          Left = 460
+          Height = 21
+          Top = 30
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 3
+          Text = 'edFs'
+        end
+        object edLe: TEdit
+          Tag = 6
+          Left = 330
+          Height = 21
+          Top = 120
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 11
+          Text = 'edLe'
+        end
+        object edPe: TEdit
+          Tag = 8
+          Left = 200
+          Height = 21
+          Top = 210
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 20
+          Text = 'edPe'
+        end
+        object edBL: TEdit
+          Tag = 17
+          Left = 60
+          Height = 21
+          Top = 120
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 9
+          Text = 'edBL'
+        end
+        object edSPL: TEdit
+          Tag = 7
+          Left = 460
+          Height = 21
+          Top = 260
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 24
+          Text = 'edSPL'
+        end
+        object edSd: TEdit
+          Tag = 3
+          Left = 460
+          Height = 21
+          Hint = 'Cone area'
+          Top = 120
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 12
+          Text = 'edSd'
+        end
+        object edno: TEdit
+          Tag = 15
+          Left = 60
+          Height = 21
+          Top = 260
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 21
+          Text = 'edno'
+        end
+        object edVd: TEdit
+          Tag = 2
+          Left = 460
+          Height = 21
+          Top = 190
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 18
+          Text = 'edVd'
+        end
+        object edRms: TEdit
+          Tag = 13
+          Left = 330
+          Height = 21
+          Top = 100
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 7
+          Text = 'edRms'
+        end
+        object edZ: TEdit
+          Tag = 5
+          Left = 200
+          Height = 21
+          Top = 260
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 22
+          Text = 'edZ'
+        end
+        object edHc: TEdit
+          Tag = 1
+          Left = 200
+          Height = 21
+          Top = 190
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 16
+          Text = 'edXmax'
+        end
+        object edHg: TEdit
+          Tag = 1
+          Left = 330
+          Height = 21
+          Top = 190
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 17
+          Text = 'edXmax'
+        end
+        object edXlim: TEdit
+          Tag = 1
+          Left = 60
+          Height = 21
+          Top = 210
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 19
+          Text = 'edXmax'
+        end
+        object edUSPL: TEdit
+          Tag = 7
+          Left = 330
+          Height = 21
+          Top = 260
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 23
+          Text = 'edUSPL'
+        end
+        object edNumVC: TEdit
+          Left = 60
+          Height = 21
+          Top = 280
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 25
+          Text = 'edNumVC'
+        end
+        object edKLe: TEdit
+          Tag = 22
+          Left = 200
+          Height = 21
+          Top = 140
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 14
+          Text = 'edKLe'
+        end
+        object edfLe: TEdit
+          Tag = 4
+          Left = 60
+          Height = 21
+          Top = 140
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 13
+          Text = 'edfLe'
+        end
+        object edConMode: TComboBox
+          Left = 60
+          Height = 21
+          Top = 300
+          Width = 73
+          ItemHeight = 13
+          Items.Strings = ('Parallel' 'Series')
+          OnChange = edConModeChange
+          Style = csDropDownList
+          TabOrder = 30
+        end
+      end
+      object tabAdvanced: TTabSheet
+        Caption = 'Advanced parameters'
+        ClientHeight = 346
+        ClientWidth = 548
+        ImageIndex = 3
+        object Label47: TLabel
+          Left = 5
+          Height = 13
+          Top = 35
+          Width = 32
+          Caption = 'AlfaVC'
+          ParentColor = False
+        end
+        object Label14: TLabel
+          Left = 5
+          Height = 13
+          Top = 85
+          Width = 51
+          Caption = 'SPLmaxLF'
+          ParentColor = False
+        end
+        object Label45: TLabel
+          Left = 5
+          Height = 13
+          Top = 105
+          Width = 29
+          Caption = 'Mpow'
+          ParentColor = False
+        end
+        object Label51: TLabel
+          Left = 5
+          Height = 13
+          Top = 155
+          Width = 6
+          Caption = 'c'
+          ParentColor = False
+        end
+        object lblAlfaVC: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 10
+          Top = 38
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblAlfaVCClick
+        end
+        object lblSPLmaxLF: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 10
+          Top = 88
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblSPLmaxLFClick
+        end
+        object lblMpow: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 10
+          Top = 108
+          Width = 41
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblMpowClick
+        end
+        object lblC: TLabel
+          Cursor = crHandPoint
+          Left = 125
+          Height = 10
+          Top = 158
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblCClick
+        end
+        object Label52: TLabel
+          Left = 170
+          Height = 13
+          Top = 155
+          Width = 15
+          Caption = 'roo'
+          ParentColor = False
+        end
+        object lblRoo: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 10
+          Top = 158
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblRooClick
+        end
+        object Label46: TLabel
+          Left = 170
+          Height = 13
+          Top = 105
+          Width = 29
+          Caption = 'Mcost'
+          ParentColor = False
+        end
+        object Label41: TLabel
+          Left = 160
+          Height = 13
+          Top = 85
+          Width = 39
+          Caption = 'SPLmax'
+          ParentColor = False
+        end
+        object lblSPLmax: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 10
+          Top = 88
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblSPLmaxClick
+        end
+        object lblMcost: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 10
+          Top = 108
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblMcostClick
+        end
+        object Label43: TLabel
+          Left = 300
+          Height = 13
+          Top = 105
+          Width = 21
+          Caption = 'EBP'
+          ParentColor = False
+        end
+        object Label44: TLabel
+          Left = 300
+          Height = 13
+          Top = 85
+          Width = 22
+          Caption = 'Rme'
+          ParentColor = False
+        end
+        object lblEBP: TLabel
+          Cursor = crHandPoint
+          Left = 395
+          Height = 10
+          Top = 108
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblEBPClick
+        end
+        object lblRme: TLabel
+          Cursor = crHandPoint
+          Left = 395
+          Height = 10
+          Top = 88
+          Width = 26
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblRmeClick
+        end
+        object Label12: TLabel
+          Left = 430
+          Height = 13
+          Top = 164
+          Width = 17
+          Caption = 'dia:'
+          ParentColor = False
+          Visible = False
+        end
+        object Label18: TLabel
+          Left = 420
+          Height = 13
+          Top = 85
+          Width = 34
+          Caption = 'gamma'
+          ParentColor = False
+        end
+        object lblDia: TLabel
+          Cursor = crHandPoint
+          Left = 522
+          Height = 10
+          Top = 163
+          Width = 21
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          Visible = False
+          OnClick = lblDiaClick
+        end
+        object lblGamma: TLabel
+          Cursor = crHandPoint
+          Left = 525
+          Height = 10
+          Top = 88
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblGammaClick
+        end
+        object Label49: TLabel
+          Left = 300
+          Height = 13
+          Top = 35
+          Width = 16
+          Caption = 'C(t)'
+          ParentColor = False
+        end
+        object lblRt: TLabel
+          Cursor = crHandPoint
+          Left = 265
+          Height = 11
+          Top = 38
+          Width = 21
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblRtClick
+        end
+        object Label48: TLabel
+          Left = 170
+          Height = 13
+          Top = 35
+          Width = 17
+          Caption = 'R(t)'
+          ParentColor = False
+        end
+        object lblCt: TLabel
+          Cursor = crHandPoint
+          Left = 395
+          Height = 11
+          Top = 38
+          Width = 21
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblCtClick
+        end
+        object Label54: TLabel
+          Left = 420
+          Height = 13
+          Top = 105
+          Width = 26
+          Caption = 'Gloss'
+          ParentColor = False
+        end
+        object lblGloss: TLabel
+          Cursor = crHandPoint
+          Left = 524
+          Height = 10
+          Top = 108
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblGlossClick
+        end
+        object Panel8: TPanel
+          Left = 5
+          Height = 16
+          Top = 5
+          Width = 533
+          Anchors = [akTop, akLeft, akRight]
+          BevelOuter = bvNone
+          Caption = 'Thermal parameters'
+          Color = clBtnFace
+          ParentColor = False
+          TabOrder = 12
+        end
+        object Panel7: TPanel
+          Left = 5
+          Height = 16
+          Top = 55
+          Width = 533
+          Anchors = [akTop, akLeft, akRight]
+          BevelOuter = bvNone
+          Caption = 'Figure of merits'
+          Color = clBtnFace
+          ParentColor = False
+          TabOrder = 13
+        end
+        object Panel10: TPanel
+          Left = 5
+          Height = 16
+          Top = 125
+          Width = 533
+          Anchors = [akTop, akLeft, akRight]
+          BevelOuter = bvNone
+          Caption = 'Environment parameters'
+          Color = clBtnFace
+          ParentColor = False
+          TabOrder = 14
+        end
+        object eddia: TEdit
+          Tag = 1
+          Left = 460
+          Height = 17
+          Top = 160
+          Width = 61
+          AutoSize = False
+          TabOrder = 15
+          Visible = False
+        end
+        object edC: TEdit
+          Tag = 9
+          Left = 60
+          Height = 21
+          Top = 150
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 10
+          Text = 'edC'
+        end
+        object edMpow: TEdit
+          Tag = 21
+          Left = 60
+          Height = 21
+          Top = 100
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 7
+          Text = 'edMpow'
+        end
+        object edSPLmaxLF: TEdit
+          Tag = 7
+          Left = 60
+          Height = 21
+          Top = 80
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 3
+          Text = 'edSPLmaxLF'
+        end
+        object edAlfaVC: TEdit
+          Tag = 16
+          Left = 60
+          Height = 21
+          Top = 30
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 0
+          Text = 'edAlfaVC'
+        end
+        object edRoo: TEdit
+          Tag = 23
+          Left = 200
+          Height = 21
+          Top = 150
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 11
+          Text = 'edRoo'
+        end
+        object edMcost: TEdit
+          Tag = 13
+          Left = 200
+          Height = 21
+          Top = 100
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 8
+          Text = 'edMcost'
+        end
+        object edSPLmax: TEdit
+          Tag = 7
+          Left = 200
+          Height = 21
+          Top = 80
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 4
+          Text = 'edSPLmax'
+        end
+        object edRme: TEdit
+          Tag = 13
+          Left = 330
+          Height = 21
+          Top = 80
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 5
+          Text = 'edRme'
+        end
+        object edEBP: TEdit
+          Tag = 4
+          Left = 330
+          Height = 21
+          Top = 100
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 9
+          Text = 'edEBP'
+        end
+        object edGamma: TEdit
+          Tag = 20
+          Left = 460
+          Height = 21
+          Top = 80
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 6
+          Text = 'edGamma'
+        end
+        object edCt: TEdit
+          Tag = 19
+          Left = 330
+          Height = 21
+          Top = 30
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 2
+          Text = 'edMpow'
+        end
+        object edRt: TEdit
+          Tag = 18
+          Left = 200
+          Height = 21
+          Top = 30
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 1
+          Text = 'edMpow'
+        end
+        object edGloss: TEdit
+          Tag = 15
+          Left = 460
+          Height = 21
+          Top = 100
+          Width = 61
+          OnExit = DoCalculateUnknowns
+          TabOrder = 16
+          Text = 'edGloss'
+        end
+      end
+      object tabDimensions: TTabSheet
+        Caption = 'Dimensions'
+        ClientHeight = 346
+        ClientWidth = 548
+        ImageIndex = 2
+        object Label1: TLabel
+          Left = 5
+          Height = 13
+          Top = 70
+          Width = 27
+          Caption = 'Thick'
+          ParentColor = False
+        end
+        object Label2: TLabel
+          Left = 5
+          Height = 13
+          Top = 90
+          Width = 29
+          Caption = 'Depth'
+          ParentColor = False
+        end
+        object Label3: TLabel
+          Left = 5
+          Height = 13
+          Top = 110
+          Width = 68
+          Caption = 'Magnet Depth'
+          ParentColor = False
+        end
+        object Label4: TLabel
+          Left = 5
+          Height = 13
+          Top = 130
+          Width = 36
+          Caption = 'Magnet'
+          ParentColor = False
+        end
+        object Label5: TLabel
+          Left = 5
+          Height = 13
+          Top = 150
+          Width = 33
+          Caption = 'Basket'
+          ParentColor = False
+        end
+        object Label6: TLabel
+          Left = 5
+          Height = 13
+          Top = 170
+          Width = 26
+          Caption = 'Outer'
+          ParentColor = False
+        end
+        object Label7: TLabel
+          Left = 5
+          Height = 13
+          Top = 190
+          Width = 20
+          Caption = 'VCd'
+          ParentColor = False
+        end
+        object Label8: TLabel
+          Left = 5
+          Height = 13
+          Top = 210
+          Width = 22
+          Caption = 'Dvol'
+          ParentColor = False
+        end
+        object Image2: TImage
+          Left = 235
+          Height = 334
+          Top = 0
+          Width = 278
+          AutoSize = True
+          Picture.Data = {@bin/TfrmDriverEditor.Image2.Picture.Data.bin}
+          Transparent = True
+        end
+        object lblThick: TLabel
+          Cursor = crHandPoint
+          Left = 175
+          Height = 10
+          Top = 73
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblThickClick
+        end
+        object lblDepth: TLabel
+          Cursor = crHandPoint
+          Left = 175
+          Height = 10
+          Top = 93
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblDepthClick
+        end
+        object lblMagDepth: TLabel
+          Cursor = crHandPoint
+          Left = 175
+          Height = 10
+          Top = 113
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblMagDepthClick
+        end
+        object lblMagnet: TLabel
+          Cursor = crHandPoint
+          Left = 175
+          Height = 10
+          Top = 133
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblMagnetClick
+        end
+        object lblBasket: TLabel
+          Cursor = crHandPoint
+          Left = 175
+          Height = 10
+          Top = 153
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblBasketClick
+        end
+        object lblOuter: TLabel
+          Cursor = crHandPoint
+          Left = 175
+          Height = 10
+          Top = 173
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblOuterClick
+        end
+        object lblVcd: TLabel
+          Cursor = crHandPoint
+          Left = 175
+          Height = 10
+          Top = 193
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblVcdClick
+        end
+        object lblDVol: TLabel
+          Cursor = crHandPoint
+          Left = 175
+          Height = 10
+          Top = 213
+          Width = 36
+          AutoSize = False
+          Caption = '-'
+          Font.Height = -8
+          Font.Name = 'MS Serif'
+          ParentColor = False
+          ParentFont = False
+          OnClick = lblDVolClick
+        end
+        object Panel11: TPanel
+          Left = 5
+          Height = 16
+          Top = 40
+          Width = 206
+          BevelOuter = bvNone
+          Caption = 'Dimensions'
+          Color = clBtnFace
+          ParentColor = False
+          TabOrder = 8
+        end
+        object edThick: TEdit
+          Tag = 1
+          Left = 100
+          Height = 21
+          Top = 65
+          Width = 71
+          OnExit = DoCalculateUnknowns
+          TabOrder = 0
+        end
+        object edDepth: TEdit
+          Tag = 1
+          Left = 100
+          Height = 21
+          Top = 85
+          Width = 71
+          OnExit = DoCalculateUnknowns
+          TabOrder = 1
+        end
+        object edMagDepth: TEdit
+          Tag = 1
+          Left = 100
+          Height = 21
+          Top = 105
+          Width = 71
+          OnExit = DoCalculateUnknowns
+          TabOrder = 2
+        end
+        object edMagnet: TEdit
+          Tag = 1
+          Left = 100
+          Height = 21
+          Top = 125
+          Width = 71
+          OnExit = DoCalculateUnknowns
+          TabOrder = 3
+        end
+        object edBasket: TEdit
+          Tag = 1
+          Left = 100
+          Height = 21
+          Top = 145
+          Width = 71
+          OnExit = DoCalculateUnknowns
+          TabOrder = 4
+        end
+        object edVcd: TEdit
+          Tag = 1
+          Left = 100
+          Height = 21
+          Top = 185
+          Width = 71
+          OnExit = DoCalculateUnknowns
+          TabOrder = 6
+        end
+        object edOuter: TEdit
+          Tag = 1
+          Left = 100
+          Height = 21
+          Top = 165
+          Width = 71
+          OnExit = DoCalculateUnknowns
+          TabOrder = 5
+        end
+        object edDVol: TEdit
+          Tag = 2
+          Left = 100
+          Height = 21
+          Top = 205
+          Width = 71
+          OnExit = DoCalculateUnknowns
+          TabOrder = 7
+        end
+      end
+    end
+    object pnlEntered: TPanel
+      Left = 8
+      Height = 13
+      Top = 390
+      Width = 17
+      Anchors = [akLeft, akBottom]
+      BevelOuter = bvNone
+      BorderStyle = bsSingle
+      Color = clGray
+      ParentColor = False
+      TabOrder = 1
+    end
+    object pnlCalculated: TPanel
+      Left = 84
+      Height = 13
+      Top = 390
+      Width = 17
+      Anchors = [akLeft, akBottom]
+      BevelOuter = bvNone
+      BorderStyle = bsSingle
+      Color = clSilver
+      ParentColor = False
+      TabOrder = 2
+    end
+    object pnlNA: TPanel
+      Left = 160
+      Height = 13
+      Top = 390
+      Width = 17
+      Anchors = [akLeft, akBottom]
+      BevelOuter = bvNone
+      BorderWidth = 1
+      BorderStyle = bsSingle
+      Color = clScrollBar
+      ParentColor = False
+      TabOrder = 3
+    end
+  end
+  object Panel2: TPanel
+    Left = 5
+    Height = 37
+    Top = 411
+    Width = 584
+    Align = alBottom
+    BevelOuter = bvNone
+    ClientHeight = 37
+    ClientWidth = 584
+    TabOrder = 1
+    object chkAutoCalc: TCheckBox
+      Left = 17
+      Height = 19
+      Top = 10
+      Width = 140
+      Caption = 'Auto calculate unknowns'
+      Checked = True
+      OnClick = chkAutoCalcClick
+      State = cbChecked
+      TabOrder = 0
+    end
+    object btnSave: TSpeedButton
+      Left = 264
+      Height = 25
+      Top = 6
+      Width = 75
+      Anchors = [akTop, akRight]
+      Caption = 'Save'
+      Font.Color = clBlack
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Glyph.Data = {@bin/TfrmDriverEditor.btnSave.Glyph.Data.bin}
+      OnClick = btnSaveClick
+      ParentFont = False
+    end
+    object btnLoad: TSpeedButton
+      Left = 344
+      Height = 25
+      Top = 6
+      Width = 75
+      Anchors = [akTop, akRight]
+      Caption = 'Load'
+      Font.Color = clBlack
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Glyph.Data = {@bin/TfrmDriverEditor.btnLoad.Glyph.Data.bin}
+      OnClick = btnLoadClick
+      ParentFont = False
+    end
+    object btnClear: TSpeedButton
+      Left = 424
+      Height = 25
+      Top = 6
+      Width = 72
+      Anchors = [akTop, akRight]
+      Caption = 'Clear'
+      Font.Color = clBlack
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Glyph.Data = {@bin/TfrmDriverEditor.btnClear.Glyph.Data.bin}
+      OnClick = btnClearClick
+      ParentFont = False
+    end
+    object btnClose: TSpeedButton
+      Left = 500
+      Height = 25
+      Top = 6
+      Width = 76
+      Anchors = [akTop, akRight]
+      Caption = 'Cancel'
+      Font.Color = clBlack
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Glyph.Data = {@bin/TfrmDriverEditor.btnClose.Glyph.Data.bin}
+      OnClick = btnCloseClick
+      ParentFont = False
+    end
+  end
+  object dlgSave: TSaveDialog
+    Title = 'Save driver'
+    DefaultExt = '.wdr'
+    Filter = 'WinISD driver file [*.wdr]|*.wdr'
+    Options = [ofOverwritePrompt, ofEnableSizing]
+    left = 515
+    top = 5
+  end
+  object dlgOpen: TOpenDialog
+    Title = 'Select driver to load'
+    DefaultExt = '.wdr'
+    Filter = 'WinISD driver file [*.wdr]|*.wdr'
+    left = 545
+    top = 5
+  end
+end

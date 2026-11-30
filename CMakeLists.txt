@@ -1,0 +1,19 @@
+cmake_minimum_required(VERSION 3.21)
+project(WinISD VERSION 0.7.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
+file(GLOB APP_SOURCES src/*.cpp src/*.h)
+qt_add_executable(WinISD MACOSX_BUNDLE ${APP_SOURCES} assets/assets.qrc)
+target_link_libraries(WinISD PRIVATE Qt6::Widgets)
+set_target_properties(WinISD PROPERTIES
+    MACOSX_BUNDLE_BUNDLE_NAME "WinISD"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "org.linearteam.winisd.mac"
+    MACOSX_BUNDLE_BUNDLE_VERSION "0.7.0.950"
+    MACOSX_BUNDLE_SHORT_VERSION_STRING "0.7.0"
+    MACOSX_BUNDLE_ICON_FILE winisd.icns)
+set_source_files_properties(assets/winisd.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+target_sources(WinISD PRIVATE assets/winisd.icns)

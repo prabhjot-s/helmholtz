@@ -1,0 +1,42 @@
+object frmValueEditor: TfrmValueEditor
+  Left = 598
+  Height = 37
+  Top = 245
+  Width = 162
+  BorderIcons = [biSystemMenu]
+  BorderStyle = bsDialog
+  Caption = 'frmValueEditor'
+  ClientHeight = 37
+  ClientWidth = 162
+  Color = clWindow
+  Font.Height = -11
+  Font.Name = 'MS Sans Serif'
+  FormStyle = fsStayOnTop
+  KeyPreview = True
+  OnCreate = FormCreate
+  OnDeactivate = FormDeactivate
+  OnKeyDown = FormKeyDown
+  LCLVersion = '1.6.0.2'
+  Visible = True
+  object Shape1: TShape
+    Cursor = crHandPoint
+    Left = 130
+    Height = 21
+    Hint = 'Drag this area with mouse to change value.'
+    Top = 10
+    Width = 25
+    ParentShowHint = False
+    OnMouseDown = Shape1MouseDown
+    OnMouseMove = Shape1MouseMove
+    ShowHint = True
+  end
+  object edValue: TEdit
+    Left = 5
+    Height = 21
+    Top = 10
+    Width = 121
+    OnChange = edValueChange
+    TabOrder = 0
+    Text = 'edValue'
+  end
+end

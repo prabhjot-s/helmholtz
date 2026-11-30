@@ -1,0 +1,554 @@
+object frmMain: TfrmMain
+  Left = 728
+  Height = 732
+  Top = 460
+  Width = 1048
+  AllowDropFiles = True
+  BorderWidth = 5
+  Caption = 'frmMain'
+  ClientHeight = 732
+  ClientWidth = 1048
+  Color = clWindow
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnDropFiles = FormDropFiles
+  OnPaint = FormPaint
+  ParentFont = True
+  Position = poScreenCenter
+  ShowHint = True
+  LCLVersion = '1.6.0.2'
+  object Panel1: TPanel
+    Left = 5
+    Height = 46
+    Top = 5
+    Width = 1038
+    Align = alTop
+    BevelOuter = bvNone
+    BevelWidth = 2
+    ClientHeight = 46
+    ClientWidth = 1038
+    Color = clWindow
+    ParentColor = False
+    TabOrder = 0
+    object Shape1: TShape
+      Left = 0
+      Height = 46
+      Top = 0
+      Width = 1038
+      Align = alClient
+      Brush.Color = clBtnFace
+      Pen.Color = clBtnShadow
+      Shape = stRoundRect
+    end
+    object ToolBar1: TToolBar
+      Left = 6
+      Height = 38
+      Top = 4
+      Width = 1026
+      Align = alClient
+      AutoSize = True
+      BorderSpacing.Left = 2
+      BorderSpacing.Right = 2
+      BorderSpacing.Around = 4
+      ButtonHeight = 36
+      ButtonWidth = 32
+      Color = clBtnFace
+      EdgeBorders = []
+      EdgeInner = esNone
+      EdgeOuter = esNone
+      Images = imgButtons
+      List = True
+      ParentColor = False
+      ShowCaptions = True
+      TabOrder = 0
+      object ToolButton1: TToolButton
+        Left = 1
+        Top = 0
+        Action = actOpenProject
+        AutoSize = True
+        DropdownMenu = popOpenProject
+        ShowCaption = False
+        Style = tbsDropDown
+      end
+      object ToolButton2: TToolButton
+        Left = 49
+        Top = 0
+        Action = actNewProject
+        AutoSize = True
+        ShowCaption = False
+      end
+      object ToolButton3: TToolButton
+        Left = 234
+        Top = 0
+        Action = actOptions
+        AutoSize = True
+        ShowCaption = False
+      end
+      object ToolButton6: TToolButton
+        Left = 193
+        Height = 36
+        Top = 0
+        Width = 5
+        Caption = 'ToolButton6'
+        Style = tbsDivider
+      end
+      object btnPlotType: TToolButton
+        Left = 323
+        Hint = 'Click to select plot type'
+        Top = 0
+        AutoSize = True
+        Caption = 'Transfer function magnitude'
+        DropdownMenu = popPlotType
+        ImageIndex = 3
+        PopupMenu = popPlotType
+      end
+      object ToolButton5: TToolButton
+        Left = 85
+        Top = 0
+        Action = actSaveProject
+        AutoSize = True
+        ShowCaption = False
+      end
+      object ToolButton7: TToolButton
+        Left = 198
+        Top = 0
+        Action = actDatabaseMaintenance
+        AutoSize = True
+        ShowCaption = False
+      end
+      object ToolButton8: TToolButton
+        Left = 270
+        Hint = 'About...'
+        Top = 0
+        AutoSize = True
+        DropdownMenu = popHelpMenu
+        ImageIndex = 6
+        ShowCaption = False
+        Style = tbsDropDown
+      end
+      object ToolButton9: TToolButton
+        Left = 157
+        Top = 0
+        Action = actSaveAll
+        AutoSize = True
+        ShowCaption = False
+      end
+      object ToolButton10: TToolButton
+        Left = 318
+        Height = 36
+        Top = 0
+        Width = 5
+        Caption = 'ToolButton10'
+        Style = tbsDivider
+      end
+      object Panel2: TPanel
+        Left = 885
+        Height = 38
+        Top = 0
+        Width = 141
+        Align = alRight
+        BevelOuter = bvNone
+        ClientHeight = 38
+        ClientWidth = 141
+        TabOrder = 0
+        object lblPlotValue: TLabel
+          Left = 0
+          Height = 17
+          Hint = 'Cursor value'
+          Top = 21
+          Width = 136
+          Align = alBottom
+          Alignment = taRightJustify
+          BorderSpacing.Right = 5
+          Caption = '-'
+          Font.Height = -13
+          ParentColor = False
+          ParentFont = False
+        end
+        object lblPlotFrequency: TLabel
+          Left = 0
+          Height = 17
+          Hint = 'Cursor frequency'
+          Top = 0
+          Width = 136
+          Align = alTop
+          Alignment = taRightJustify
+          BorderSpacing.Right = 5
+          Caption = '-'
+          Font.Height = -13
+          ParentColor = False
+          ParentFont = False
+        end
+      end
+      object ToolButton4: TToolButton
+        Left = 121
+        Top = 0
+        Action = actSaveAs
+        ShowCaption = False
+      end
+    end
+  end
+  object Splitter1: TSplitter
+    Left = 175
+    Height = 440
+    Top = 51
+    Width = 8
+  end
+  object pnlPlotFrame: TPanel
+    Left = 183
+    Height = 440
+    Top = 51
+    Width = 860
+    Align = alClient
+    BevelOuter = bvNone
+    Caption = 'pnlPlotFrame'
+    TabOrder = 2
+  end
+  object pnlProjectManagerFrame: TPanel
+    Left = 5
+    Height = 440
+    Top = 51
+    Width = 170
+    Align = alLeft
+    BevelOuter = bvNone
+    Caption = 'pnlProjectManagerFrame'
+    Constraints.MinWidth = 170
+    TabOrder = 3
+  end
+  object pnlProjectFrame: TPanel
+    Left = 5
+    Height = 236
+    Top = 491
+    Width = 1038
+    Align = alBottom
+    BevelOuter = bvNone
+    Caption = 'pnlProjectFrame'
+    TabOrder = 4
+  end
+  object dlgOpenProject: TOpenDialog
+    Title = 'Select project to open'
+    DefaultExt = '.wpr'
+    Filter = 'WinISD project files (*.wpr)|*.wpr'
+    Options = [ofHideReadOnly, ofPathMustExist, ofFileMustExist, ofEnableSizing]
+    left = 312
+    top = 56
+  end
+  object ActionList1: TActionList
+    Images = imgButtons
+    left = 24
+    top = 56
+    object actOptions: TAction
+      Caption = 'Options'
+      Hint = 'Options'
+      ImageIndex = 2
+      OnExecute = actOptionsExecute
+    end
+    object actOpenProject: TAction
+      Caption = 'Open project'
+      Hint = 'Open Project'
+      ImageIndex = 1
+      OnExecute = actOpenProjectExecute
+      ShortCut = 16463
+    end
+    object actNewProject: TAction
+      Caption = 'New project'
+      Hint = 'Create New Project'
+      ImageIndex = 0
+      OnExecute = actNewProjectExecute
+      ShortCut = 16462
+    end
+    object actDatabaseMaintenance: TAction
+      Caption = 'Driver editor'
+      Hint = 'Driver Database'
+      ImageIndex = 5
+      OnExecute = actDatabaseMaintenanceExecute
+      ShortCut = 32836
+    end
+    object actSaveProject: TAction
+      Caption = 'Save project'
+      Enabled = False
+      Hint = 'Save Project'
+      ImageIndex = 4
+      OnExecute = actSaveProjectExecute
+      ShortCut = 16467
+    end
+    object actAbout: TAction
+      Caption = 'About WinISD'
+      Hint = 'About...'
+      ImageIndex = 6
+      OnExecute = actAboutExecute
+    end
+    object actSaveAll: TAction
+      Caption = 'Save all'
+      Enabled = False
+      Hint = 'Save All'
+      ImageIndex = 7
+      OnExecute = actSaveAllExecute
+      ShortCut = 24659
+    end
+    object actSaveAs: TAction
+      Caption = 'Save as'
+      Enabled = False
+      Hint = 'Save Project as...'
+      ImageIndex = 8
+      OnExecute = actSaveAsExecute
+    end
+    object actCloseProject: TAction
+      Caption = 'Close project'
+      Enabled = False
+      ImageIndex = 9
+      OnExecute = actCloseProjectExecute
+    end
+  end
+  object dlgSaveProject: TSaveDialog
+    Title = 'Save project...'
+    DefaultExt = '.wpr'
+    Filter = 'WinISD projects (*.wpr)|*.wpr'
+    Options = [ofOverwritePrompt, ofPathMustExist, ofEnableSizing]
+    left = 264
+    top = 56
+  end
+  object imgButtons: TImageList
+    Height = 32
+    Width = 32
+    left = 72
+    top = 56
+    Bitmap = {@bin/TfrmMain.imgButtons.Bitmap.bin}
+  end
+  object popPlotType: TPopupMenu
+    left = 264
+    top = 112
+    object MenuItem4: TMenuItem
+      Tag = 1
+      AutoCheck = True
+      Caption = 'Transfer function magnitude'
+      Checked = True
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem5: TMenuItem
+      Tag = 4
+      AutoCheck = True
+      Caption = 'Transfer function phase'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem6: TMenuItem
+      Tag = 3
+      AutoCheck = True
+      Caption = 'Group Delay'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem7: TMenuItem
+      Tag = 7
+      AutoCheck = True
+      Caption = 'Maximum Power'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem8: TMenuItem
+      Tag = 16
+      AutoCheck = True
+      Caption = 'Maximum SPL'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem9: TMenuItem
+      Tag = 20
+      AutoCheck = True
+      Caption = 'Amplifier apparent load power (VA)'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem10: TMenuItem
+      Tag = 2
+      AutoCheck = True
+      Caption = 'SPL'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem28: TMenuItem
+      Caption = '-'
+    end
+    object MenuItem11: TMenuItem
+      Tag = 5
+      AutoCheck = True
+      Caption = 'Cone excursion'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem12: TMenuItem
+      Tag = 6
+      AutoCheck = True
+      Caption = 'Impedance'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem13: TMenuItem
+      Tag = 8
+      AutoCheck = True
+      Caption = 'Impedance phase'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem24: TMenuItem
+      Caption = '-'
+    end
+    object MenuItem14: TMenuItem
+      Tag = 13
+      AutoCheck = True
+      Caption = 'Transfer function magnitude (PR)'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem15: TMenuItem
+      Tag = 14
+      AutoCheck = True
+      Caption = 'Transfer function phase (PR)'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem16: TMenuItem
+      Tag = 15
+      AutoCheck = True
+      Caption = 'Cone excursion (PR)'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem25: TMenuItem
+      Caption = '-'
+    end
+    object MenuItem17: TMenuItem
+      Tag = 9
+      AutoCheck = True
+      Caption = 'Rear port - Air velocity'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem26: TMenuItem
+      Tag = 11
+      AutoCheck = True
+      Caption = 'Rear port - Gain'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem18: TMenuItem
+      Tag = 10
+      AutoCheck = True
+      Caption = 'Front port - Air velocity'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem19: TMenuItem
+      Tag = 12
+      AutoCheck = True
+      Caption = 'Front port - Gain'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem20: TMenuItem
+      Tag = 21
+      AutoCheck = True
+      Caption = 'Intrachamber Port - Air velocity'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem27: TMenuItem
+      Caption = '-'
+    end
+    object MenuItem21: TMenuItem
+      Tag = 17
+      AutoCheck = True
+      Caption = 'Transfer function magnitude (EQ/Filter)'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem22: TMenuItem
+      Tag = 18
+      AutoCheck = True
+      Caption = 'Transfer function phase (EQ/Filter)'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+    object MenuItem23: TMenuItem
+      Tag = 19
+      AutoCheck = True
+      Caption = 'Group Delay (EQ/Filter)'
+      GroupIndex = 1
+      RadioItem = True
+      OnClick = Click_SelectPlotType
+    end
+  end
+  object popOpenProject: TPopupMenu
+    OnPopup = popOpenProjectPopup
+    left = 368
+    top = 56
+  end
+  object helpDatabase: THTMLHelpDatabase
+    AutoRegister = True
+    KeywordPrefix = 'HTML/'
+    left = 24
+    top = 112
+  end
+  object helpViewer: THTMLBrowserHelpViewer
+    BrowserParams = '%s'
+    AutoRegister = True
+    left = 24
+    top = 168
+  end
+  object popHelpMenu: TPopupMenu
+    left = 266
+    top = 166
+    object MenuItem2: TMenuItem
+      Caption = 'Help'
+      object MenuItem29: TMenuItem
+        Caption = 'Table of Contents'
+        OnClick = MenuItem29Click
+      end
+    end
+    object MenuItem30: TMenuItem
+      Caption = 'Internet'
+      object MenuItem31: TMenuItem
+        Caption = 'Linearteam Homepage'
+        OnClick = MenuItem31Click
+      end
+      object MenuItem33: TMenuItem
+        Caption = 'WinISD on Facebook'
+        OnClick = MenuItem33Click
+      end
+      object MenuItem35: TMenuItem
+        Caption = 'Support WinISD by Donation'
+        OnClick = MenuItem35Click
+      end
+    end
+    object MenuItem3: TMenuItem
+      Caption = '-'
+    end
+    object MenuItem1: TMenuItem
+      Action = actAbout
+      OnClick = actAboutExecute
+    end
+  end
+end

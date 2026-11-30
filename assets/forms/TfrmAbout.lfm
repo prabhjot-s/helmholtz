@@ -1,0 +1,125 @@
+object frmAbout: TfrmAbout
+  Left = 744
+  Height = 374
+  Top = 382
+  Width = 565
+  BorderIcons = [biSystemMenu, biMinimize]
+  BorderStyle = bsToolWindow
+  BorderWidth = 5
+  Caption = 'About...'
+  ClientHeight = 374
+  ClientWidth = 565
+  Color = clWindow
+  FormStyle = fsStayOnTop
+  KeyPreview = True
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnKeyDown = FormKeyDown
+  OnShow = FormShow
+  ParentFont = True
+  Position = poMainFormCenter
+  ShowInTaskBar = stNever
+  LCLVersion = '1.6.0.2'
+  Visible = True
+  object TBXButton1: TButton
+    Left = 472
+    Height = 23
+    Top = 341
+    Width = 76
+    Anchors = [akRight, akBottom]
+    Caption = 'Close'
+    OnClick = TBXButton1Click
+    TabOrder = 0
+  end
+  object MProgram: TMemo
+    Left = 16
+    Height = 266
+    Top = 64
+    Width = 532
+    Anchors = [akTop, akLeft, akBottom]
+    BorderStyle = bsNone
+    Font.CharSet = OEM_CHARSET
+    Font.Color = clBlack
+    Font.Height = -8
+    Font.Name = 'Terminal'
+    ParentColor = True
+    ParentFont = False
+    ReadOnly = True
+    ScrollBars = ssVertical
+    TabOrder = 1
+  end
+  object lblSettingsPath: TLabel
+    Left = 16
+    Height = 10
+    Top = 336
+    Width = 54
+    Anchors = [akLeft, akBottom]
+    Caption = 'lblSettingsPath'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -8
+    Font.Name = 'MS Serif'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentColor = False
+    ParentFont = False
+  end
+  object lblDataPath: TLabel
+    Left = 16
+    Height = 10
+    Top = 352
+    Width = 54
+    Anchors = [akLeft, akBottom]
+    Caption = 'lblSettingsPath'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -8
+    Font.Name = 'MS Serif'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentColor = False
+    ParentFont = False
+  end
+  object TBXButton2: TButton
+    Left = 352
+    Height = 23
+    Top = 341
+    Width = 116
+    Anchors = [akRight, akBottom]
+    Caption = 'Make a donation'
+    OnClick = TBXButton2Click
+    TabOrder = 2
+  end
+  object lblProgram: TLabel
+    Cursor = crHandPoint
+    Left = 16
+    Height = 24
+    Hint = 'Go to Linearteam web-site'
+    Top = 16
+    Width = 72
+    Caption = 'WinISD'
+    Font.Height = -21
+    Font.Name = 'Arial'
+    Font.Quality = fqAntialiased
+    ParentColor = False
+    ParentFont = False
+    ParentShowHint = False
+    ShowHint = True
+    OnClick = lblProgramClick
+  end
+  object lblAuthor: TLabel
+    Left = 16
+    Height = 16
+    Top = 40
+    Width = 241
+    AutoSize = False
+    Caption = #194#169'Juha Hartikainen, Janne Ahonen'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clInactiveCaption
+    Font.Height = -11
+    Font.Name = 'Arial'
+    Font.Quality = fqAntialiased
+    ParentColor = False
+    ParentFont = False
+  end
+end
