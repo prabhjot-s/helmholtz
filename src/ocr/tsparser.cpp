@@ -111,7 +111,7 @@ const std::vector<SpecRule> &specRules() {
         add(SpecKind::Qts, QStringLiteral("(?:^|[^a-z0-9])(?:total\\s+speaker\\s+q|total\\s+q(?:\\s+factor)?|total\\s+damping)(?:\\s*\\(?qts\\)?)?(?=$|[^a-z0-9])"), 30);
         add(SpecKind::Qes, QStringLiteral("(?:^|[^a-z0-9])(?:electrical\\s+q(?:\\s+factor)?|electrical\\s+damping)(?:\\s*\\(?qes\\)?)?(?=$|[^a-z0-9])"), 30);
         add(SpecKind::Qms, QStringLiteral("(?:^|[^a-z0-9])(?:mechanical\\s+q(?:\\s+factor)?|mechanical\\s+damping)(?:\\s*\\(?qms\\)?)?(?=$|[^a-z0-9])"), 30);
-        add(SpecKind::Vas, QStringLiteral("(?:^|[^a-z0-9])(?:equivalent\\s+(?:compliance\\s+)?(?:air\\s+)?volume|compliance\\s+equivalent\\s+volume|air\\s+volume\\s+of\\s+suspension)(?:\\s*\\(?vas\\)?)?(?=$|[^a-z0-9])"), 30);
+        add(SpecKind::Vas, QStringLiteral("(?:^|[^a-z0-9])(?:equivalent\\s+(?:compliance\\s+)?(?:air\\s+)?volume|compliance\\s+equivalent\\s+volume|air\\s+volume\\s+of\\s+suspension|equivalent\\s+compliance)(?:\\s*\\(?vas\\)?)?(?=$|[^a-z0-9])"), 30);
         add(SpecKind::Sd, QStringLiteral("(?:^|[^a-z0-9])(?:effective\\s+(?:piston|radiating)\\s+area|diaphragm\\s+area|cone\\s+area|surface\\s+area|piston\\s+area)(?:\\s*\\(?sd\\)?)?(?=$|[^a-z0-9])"), 30);
         add(SpecKind::Mms, QStringLiteral("(?:^|[^a-z0-9])(?:(?:effective|total)\\s+)?moving\\s+mass(?:\\s*\\(?mms\\)?)?(?=$|[^a-z0-9])"), 30);
         add(SpecKind::Mmd, QStringLiteral("(?:^|[^a-z0-9])(?:diaphragm|cone)\\s+mass(?:\\s*\\(?mmd\\)?)?(?=$|[^a-z0-9])"), 25);
@@ -128,7 +128,7 @@ const std::vector<SpecRule> &specRules() {
         add(SpecKind::Pe, QStringLiteral("(?:^|[^a-z0-9])(?:power\\s+handling(?:\\s*\\(?rms\\)?)?|continuous\\s+(?:power|rms)(?:\\s+handling)?|rms\\s+power(?:\\s+handling)?|nominal\\s+power|rated\\s+power|thermal\\s+power|aes\\s+power|max\\s+power)(?=$|[^a-z0-9])"), 29);
         add(SpecKind::SPLmax, QStringLiteral("(?:^|[^a-z0-9])(?:spl\\s*max|max(?:imum)?\\s+spl|peak\\s+spl)(?=$|[^a-z0-9])"), 32);
         add(SpecKind::USPL, QStringLiteral("(?:^|[^a-z0-9])(?:uspl|u_spl)(?=$|[^a-z0-9])"), 31);
-        add(SpecKind::SPL, QStringLiteral("(?:^|[^a-z0-9])(?:characteristic\\s+sensitivity|sensitivity|sound\\s+pressure\\s+level|spl)(?=$|[^a-z0-9])"), 25);
+        add(SpecKind::SPL, QStringLiteral("(?:^|[^a-z0-9])(?:characteristic\\s+sensitivity|sensitivity|sound\\s+pressure\\s+level|spl|efficiency)(?=$|[^a-z0-9])"), 25);
         add(SpecKind::Dd, QStringLiteral("(?:^|[^a-z0-9])(?:effective\\s+(?:piston|cone)\\s+diameter|piston\\s+diameter|cone\\s+diameter)(?:\\s*\\(?dd\\)?)?(?=$|[^a-z0-9])"), 30);
         add(SpecKind::Dia, QStringLiteral("(?:^|[^a-z0-9])(?:nominal\\s+diameter|overall\\s+diameter|outer\\s+diameter|speaker\\s+diameter|driver\\s+diameter)(?:\\s*\\(?dia\\)?)?(?=$|[^a-z0-9])"), 30);
         add(SpecKind::No, QStringLiteral("(?:^|[^a-z0-9])(?:reference\\s+efficiency|eta\\s*0|eta0|n0)(?=$|[^a-z0-9])"), 28);
@@ -188,6 +188,15 @@ std::vector<RuleMatch> findSpecMatches(const QString &text) {
             while (s < e && !text[s].isLetterOrNumber()) ++s;
             if (s >= e) continue;
 
+            // Context guard for "spl" as a unit suffix ("82.2 dB SPL") vs a label
+            if (rule.kind == SpecKind::SPL) {
+                QString matched = text.mid(s, e - s).toLower();
+                QString before = text.left(s).toLower();
+                if (matched == QStringLiteral("spl") &&
+                    before.contains(QRegularExpression(QStringLiteral("\\bdb\\s*$")))) {
+                    continue;
+                }
+            }
             // Context guard for "rms" as power rating ("300 W RMS" / "RMS Power") vs mechanical Rms
             if (rule.kind == SpecKind::Rms) {
                 QString before = text.left(s).toLower();
@@ -369,8 +378,8 @@ bool convertAndValidate(SpecKind kind, double rawVal, const QString &rawUnit,
         double si = rawVal;
         if (u == "m3") si = rawVal;
         else if (u == "l" || u == "liter" || u == "liters" || u == "litre" || u == "litres" || u == "dm3") si = rawVal * 0.001;
-        else if (u == "ft3" || u == "cuft" || u == "cf") si = rawVal / 35.3147;
-        else if (u == "in3" || u == "cuin") si = rawVal / 61023.744;
+        else if (u == "ft3" || u == "cuft" || u == "cf" || u == "ft") si = rawVal / 35.3147; // OCR sometimes drops superscript ³ on ft³
+        else if (u == "in3" || u == "cuin" || u == "in") si = rawVal / 61023.744;
         else if (u == "cm3" || u == "cc" || u == "ml") si = rawVal * 1e-6;
         else {
             // Default unit when missing: Liters (most datasheets), unless explicitly tiny (<0.05 -> could be m3 or tiny tweeter L, prefer L if >=0.05)
@@ -381,10 +390,10 @@ bool convertAndValidate(SpecKind kind, double rawVal, const QString &rawUnit,
     case SpecKind::Sd: {
         double si = rawVal;
         if (u == "m2" || u == "sqm") si = rawVal;
-        else if (u == "cm2" || u == "sqcm") si = rawVal * 1e-4;
-        else if (u == "mm2" || u == "sqmm") si = rawVal * 1e-6;
-        else if (u == "in2" || u == "sqin") si = rawVal / 1550.0;
-        else if (u == "ft2" || u == "sqft") si = rawVal / 10.7639;
+        else if (u == "cm2" || u == "sqcm" || u == "cm") si = rawVal * 1e-4;
+        else if (u == "mm2" || u == "sqmm" || u == "mm") si = rawVal * 1e-6;
+        else if (u == "in2" || u == "sqin" || u == "in") si = rawVal / 1550.0;
+        else if (u == "ft2" || u == "sqft" || u == "ft") si = rawVal / 10.7639;
         else {
             si = (rawVal > 2.0) ? rawVal * 1e-4 : rawVal;
         }
@@ -457,7 +466,7 @@ bool convertAndValidate(SpecKind kind, double rawVal, const QString &rawUnit,
     case SpecKind::SPL:
     case SpecKind::USPL:
     case SpecKind::SPLmax: {
-        if (!u.isEmpty() && u != "db") return false;
+        if (!u.isEmpty() && u != "db" && u != "dbspl") return false;
         Param p = (kind == SpecKind::USPL) ? Param::USPL : (kind == SpecKind::SPLmax ? Param::SPLmax : Param::SPL);
         return accept(p, rawVal, 50.0, 150.0);
     }
@@ -664,11 +673,21 @@ ParseResult parseTSParameters(const std::vector<OcrLine> &lines,
     }
 
     // 2) Row-by-row parameter extraction (handles both inline text & multi-cell table rows)
+    std::vector<std::vector<bool>> rowCellConsumed(rows.size());
+    struct UnmatchedLabel {
+        size_t ri = 0;
+        size_t ci = 0;
+        SpecKind kind = SpecKind::None;
+        int priority = 0;
+    };
+    std::vector<UnmatchedLabel> unmatchedLabels;
+
     for (size_t ri = 0; ri < rows.size(); ++ri) {
         const auto &row = rows[ri];
 
         // First scan each cell individually + across adjacent cells in the row
-        std::vector<bool> cellConsumed(row.cells.size(), false);
+        auto &cellConsumed = rowCellConsumed[ri];
+        cellConsumed.assign(row.cells.size(), false);
         bool rowHadSpec = false;
 
         for (size_t ci = 0; ci < row.cells.size(); ++ci) {
@@ -700,10 +719,12 @@ ParseResult parseTSParameters(const std::vector<OcrLine> &lines,
                         }
                     }
                     recordCandidate(kind, m.priority + 10, tok.number, tok.rawNumber, tok.unit);
+                    cellConsumed[ci] = true;
                     continue;
                 }
 
                 // No value inside this cell after the label: look at subsequent cells on the same row
+                bool matchedOnRow = false;
                 if (mi + 1 == matches.size()) {
                     for (size_t ni = ci + 1; ni < row.cells.size(); ++ni) {
                         bool n283 = false, n1w = false;
@@ -725,6 +746,7 @@ ParseResult parseTSParameters(const std::vector<OcrLine> &lines,
                                 if (ntok.found) {
                                     recordCandidate(kind, m.priority + 10, ntok.number, ntok.rawNumber, ntok.unit);
                                     cellConsumed[ni] = true;
+                                    matchedOnRow = true;
                                 }
                             }
                             break; // Hit a different parameter on the same row
@@ -741,9 +763,14 @@ ParseResult parseTSParameters(const std::vector<OcrLine> &lines,
                             }
                             recordCandidate(kind, m.priority + 10, ntok.number, ntok.rawNumber, ntok.unit);
                             cellConsumed[ni] = true;
+                            matchedOnRow = true;
                             break;
                         }
                     }
+                }
+                if (!matchedOnRow && mi + 1 == matches.size()) {
+                    cellConsumed[ci] = true;
+                    unmatchedLabels.push_back({ri, ci, kind, m.priority + 5});
                 }
             }
         }
@@ -812,7 +839,52 @@ ParseResult parseTSParameters(const std::vector<OcrLine> &lines,
             }
             if (bestIdx >= 0) {
                 ValueToken tok = extractFirstNumberAndUnit(bot.cells[size_t(bestIdx)].norm);
-                if (tok.found) recordCandidate(kind, 18, tok.number, tok.rawNumber, tok.unit);
+                if (tok.found) {
+                    recordCandidate(kind, 18, tok.number, tok.rawNumber, tok.unit);
+                    rowCellConsumed[ri + 1][size_t(bestIdx)] = true;
+                }
+            }
+        }
+    }
+
+    // 3b) Tall table rows where a centered label sits vertically between 2 stacked value lines
+    //     (e.g. "0.429 ft³" above and "12.15 litres" below "Equivalent Compliance (Vas):")
+    for (const auto &ul : unmatchedLabels) {
+        const auto &lRow = rows[ul.ri];
+        const auto &lCell = lRow.cells[ul.ci];
+        double lcy = lRow.y + lRow.height * 0.5;
+        double maxDy = std::max(0.06, 2.5 * lRow.height);
+
+        for (int delta : {1, -1}) {
+            int nrInt = int(ul.ri) + delta;
+            if (nrInt < 0 || nrInt >= int(rows.size())) continue;
+            size_t nr = size_t(nrInt);
+            const auto &vRow = rows[nr];
+            double vcy = vRow.y + vRow.height * 0.5;
+            if (std::abs(vcy - lcy) > maxDy) continue;
+
+            // Only borrow from rows that do not have their own parameter labels
+            bool neighborHasLabel = false;
+            for (const auto &c : vRow.cells) {
+                if (!findSpecMatches(stripTestConditions(c.norm)).empty()) {
+                    neighborHasLabel = true;
+                    break;
+                }
+            }
+            if (neighborHasLabel) continue;
+
+            for (size_t vi = 0; vi < vRow.cells.size(); ++vi) {
+                if (rowCellConsumed[nr][vi]) continue;
+                const auto &vc = vRow.cells[vi];
+                if (vc.x + vc.width < lCell.x + lCell.width * 0.5) continue;
+                QString cleanedVal = stripTestConditions(vc.norm);
+                ValueToken tok = extractFirstNumberAndUnit(cleanedVal);
+                if (tok.found) {
+                    int bonus = tok.unit.isEmpty() ? 0 : 3;
+                    recordCandidate(ul.kind, ul.priority + bonus, tok.number, tok.rawNumber, tok.unit);
+                    rowCellConsumed[nr][vi] = true;
+                    break;
+                }
             }
         }
     }

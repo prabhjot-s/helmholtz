@@ -13,6 +13,7 @@
 #include <QImage>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QPainter>
 #include <QPointer>
 #include <QPushButton>
@@ -161,6 +162,46 @@ void runParserUnitTests(const Air &air) {
     chk(near(r2.driver[Qts], 0.35), "stacked Qts = 0.35");
     chk(near(r2.driver[Vas], 0.072), "stacked Vas = 72 L");
     chk(near(r2.driver[Re], 5.6), "stacked Re = 5.6 ohm");
+
+    // 3) Tall 2-line value cell where centered label sits between top/bottom value lines + "dB SPL"
+    std::vector<OcrLine> jl10tw1 = {
+        {"SUBWOOFER",                      0.25, 0.05, 0.14, 0.03, 0.99f},
+        {"10TW1-4",                        0.72, 0.05, 0.10, 0.03, 0.99f},
+        {"Free Air Resonance (Fs):",       0.32, 0.13, 0.28, 0.025, 0.99f},
+        {"38.09 Hz",                       0.72, 0.13, 0.10, 0.025, 0.99f},
+        {"Electrical \"Q\" (Qes):",        0.38, 0.20, 0.22, 0.025, 0.99f},
+        {"0.639",                          0.75, 0.20, 0.06, 0.025, 0.99f},
+        {"Mechanical \"Q\" (Qms):",        0.35, 0.27, 0.25, 0.025, 0.99f},
+        {"10.070",                         0.74, 0.27, 0.07, 0.025, 0.99f},
+        {"Total Speaker \"Q\" (Qts):",     0.34, 0.34, 0.26, 0.025, 0.99f},
+        {"0.601",                          0.75, 0.34, 0.06, 0.025, 0.99f},
+        {"0.429 ft",                       0.73, 0.41, 0.09, 0.024, 0.99f},
+        {"Equivalent Compliance (Vas):",   0.27, 0.435, 0.33, 0.025, 0.99f},
+        {"12.15 litres",                   0.72, 0.46, 0.12, 0.024, 0.99f},
+        {"0.40 in..",                      0.73, 0.51, 0.09, 0.024, 0.99f},
+        {"One-way, Linear Excursion (Xmax)*:", 0.20, 0.535, 0.40, 0.025, 0.99f},
+        {"10 mm",                          0.74, 0.555, 0.07, 0.024, 0.99f},
+        {"Efficiency (1W/1m)**:",          0.36, 0.62, 0.24, 0.025, 0.99f},
+        {"82.2 dB SPL",                    0.71, 0.62, 0.13, 0.025, 0.99f},
+        {"Effective Piston Area (Sd):",    0.32, 0.69, 0.28, 0.025, 0.99f},
+        {"41.602 in2",                     0.72, 0.69, 0.11, 0.024, 0.99f},
+        {"0.0268 m2",                      0.72, 0.725, 0.11, 0.024, 0.99f},
+        {"DC Resistance (Re):",            0.39, 0.79, 0.21, 0.025, 0.99f},
+        {"3.516 ohm",                      0.73, 0.79, 0.10, 0.025, 0.99f},
+        {"Nominal Impedance:",             0.39, 0.86, 0.21, 0.025, 0.99f},
+        {"4 ohm",                          0.75, 0.86, 0.06, 0.025, 0.99f},
+        {"Power Handling (continuous):",   0.26, 0.93, 0.34, 0.025, 0.99f},
+        {"300 W",                          0.75, 0.93, 0.07, 0.025, 0.99f},
+    };
+    ParseResult r3 = parseTSParameters(jl10tw1, air, QStringLiteral("10TW1-4"));
+    chk(near(r3.driver[Fs], 38.09), QString("10TW1-4 Fs = %1").arg(r3.driver[Fs]));
+    chk(near(r3.driver[Qts], 0.601), QString("10TW1-4 Qts = %1").arg(r3.driver[Qts]));
+    chk(near(r3.driver[Vas], 0.01215), QString("10TW1-4 Vas = %1 m3 (12.15 L)").arg(r3.driver[Vas]));
+    chk(near(r3.driver[SPL], 82.2), QString("10TW1-4 SPL = %1 dB").arg(r3.driver[SPL]));
+    chk(near(r3.driver[Sd], 0.02684), QString("10TW1-4 Sd = %1 m2").arg(r3.driver[Sd]));
+    chk(near(r3.driver[Re], 3.516), QString("10TW1-4 Re = %1 ohm").arg(r3.driver[Re]));
+    chk(near(r3.driver[Pe], 300.0), QString("10TW1-4 Pe = %1 W").arg(r3.driver[Pe]));
+    chk(r3.hasMinimumForProject(), "10TW1-4 hasMinimumForProject is true");
 }
 
 struct StepRunner : QObject {
@@ -353,6 +394,34 @@ QWidget *imageImportTest() {
                 }
                 chk(darkCrossPixels >= 30,
                     QString("Click graph drew vertical dotted crosshair (%1 new dark px)").arg(darkCrossPixels));
+
+                auto op2 = std::make_unique<OpenProject>();
+                op2->driver = op->driver;
+                op2->syncDriver();
+                op2->p = wisd::newProject(op2->p.driver, BoxType::Closed, 1, false);
+                op2->p.name = "Second Project";
+                Projects::get().add(std::move(op2));
+                QApplication::processEvents();
+
+                auto *lb = main->findChild<QListWidget *>("lbProjects");
+                chk(lb && lb->count() == 2, "lbProjects lists 2 projects");
+                if (lb && lb->count() == 2) {
+                    lb->setCurrentRow(0);
+                    QApplication::processEvents();
+                    QStyleOptionViewItem opt;
+                    opt.initFrom(lb);
+                    opt.rect = lb->visualItemRect(lb->item(1));
+                    opt.features |= QStyleOptionViewItem::HasCheckIndicator;
+                    QRect chkRect = lb->style()->subElementRect(QStyle::SE_ItemViewItemCheckIndicator, &opt, lb);
+                    QTest::mouseClick(lb->viewport(), Qt::LeftButton, {}, chkRect.center());
+                    QApplication::processEvents();
+                    chk(lb->item(1)->checkState() == Qt::Unchecked && !Projects::get().all()[1]->visible,
+                        "Clicking checkbox on 2nd item unticks it");
+                    QTest::mouseClick(lb->viewport(), Qt::LeftButton, {}, chkRect.center());
+                    QApplication::processEvents();
+                    chk(lb->item(1)->checkState() == Qt::Checked && Projects::get().all()[1]->visible,
+                        "Clicking checkbox on 2nd item re-ticks it");
+                }
             }
         }
         return true;
@@ -364,5 +433,27 @@ QWidget *imageImportTest() {
 }
 
 TestHooks::Add hookImageImport("imageimport", imageImportTest);
+
+TestHooks::Add hookOcrImage("ocrimage", []() -> QWidget * {
+    QString path = qEnvironmentVariable("WINISD_TEST_IMAGE");
+    QString err;
+    QImage img = loadImageFile(path, &err);
+    if (img.isNull()) {
+        fprintf(stderr, "Failed to load %s: %s\n", qPrintable(path), qPrintable(err));
+        return nullptr;
+    }
+    OcrResult ocr = recognizeTextFromImage(img);
+    ParseResult parsed = parseTSParameters(ocr.lines, AppEnv::get().air, QFileInfo(path).completeBaseName());
+    printf("OCR lines (%zu):\n%s\n---\n", ocr.lines.size(), qPrintable(parsed.rawOcrText));
+    printf("Brand='%s' Model='%s' Project='%s'\n",
+           qPrintable(parsed.brand), qPrintable(parsed.model), qPrintable(parsed.suggestedProjectName()));
+    printf("Fs=%.3f Qts=%.3f Qes=%.3f Qms=%.3f Vas=%.2fL Sd=%.1fcm2 Re=%.3f Znom=%.1f Xmax=%.2fmm Pe=%.1f SPL=%.2f\n",
+           parsed.driver[Fs], parsed.driver[Qts], parsed.driver[Qes], parsed.driver[Qms],
+           parsed.driver[Vas] * 1000.0, parsed.driver[Sd] * 10000.0, parsed.driver[Re],
+           parsed.driver[Znom], parsed.driver[Xmax] * 1000.0, parsed.driver[Pe], parsed.driver[SPL]);
+    printf("MinimumForProject=%d\n", parsed.hasMinimumForProject() ? 1 : 0);
+    fflush(stdout);
+    return nullptr;
+});
 
 } // namespace
