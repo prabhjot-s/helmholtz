@@ -2,6 +2,7 @@
 // help menu, and the three frames (project manager, plot window, project).
 #pragma once
 #include "lcl.h"
+#include <QImage>
 #include <QWidget>
 
 class PlotWindow;
@@ -24,6 +25,7 @@ private:
     void updateActions();                       // 0x467c50
     void fillOpenProjectMenu();                 // 0x4476f0
     void newProject();
+    void importFromImage(const QImage &img = {}, const QString &path = {});
     LclForm *m_main = nullptr, *m_manager = nullptr, *m_plotFrame = nullptr, *m_projectFrame = nullptr;
     PlotWindow *m_plot = nullptr;
     ProjectManagerFrame *m_list = nullptr;

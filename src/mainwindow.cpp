@@ -2,9 +2,12 @@
 #include "ui/appenv.h"
 #include "ui/audioout.h"
 #include "ui/drivereditor.h"
+#include "ui/imageimport.h"
 #include "ui/plotwindow.h"
 #include "ui/projectdoc.h"
 #include "ui/projectmanager.h"
+#include <QApplication>
+#include <QClipboard>
 #include <QCloseEvent>
 #include <QCoreApplication>
 #include <QDesktopServices>
@@ -14,7 +17,11 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QMimeData>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPlainTextEdit>
 #include <QSettings>
+#include <QShortcut>
 #include <QToolButton>
 #include <QTimer>
 #include <QUrl>
@@ -40,6 +47,35 @@
 static QString versionNumber() {
     QSettings v(":/version.ini", QSettings::IniFormat);
     return v.value("Version/Number", "0.7.0.950").toString();
+}
+
+static QIcon makeImageImportIcon() {
+    QPixmap pm(64, 64);
+    pm.fill(Qt::transparent);
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    // Document / photo frame
+    p.setPen(QPen(QColor(45, 58, 78), 3.5));
+    p.setBrush(QColor(248, 250, 252));
+    p.drawRoundedRect(QRectF(8, 10, 48, 44), 7, 7);
+    // Corner viewfinder brackets
+    p.setPen(QPen(QColor(22, 119, 255), 3.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.drawPolyline(QPolygonF({{15, 23}, {15, 17}, {21, 17}}));
+    p.drawPolyline(QPolygonF({{43, 17}, {49, 17}, {49, 23}}));
+    p.drawPolyline(QPolygonF({{15, 41}, {15, 47}, {21, 47}}));
+    p.drawPolyline(QPolygonF({{43, 47}, {49, 47}, {49, 41}}));
+    // Speaker frequency curve inside the frame
+    QPainterPath wave;
+    wave.moveTo(16, 40);
+    wave.cubicTo(24, 40, 26, 26, 34, 26);
+    wave.lineTo(48, 26);
+    p.setPen(QPen(QColor(18, 160, 90), 3.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setBrush(Qt::NoBrush);
+    p.drawPath(wave);
+    p.end();
+    QIcon ic;
+    ic.addPixmap(pm);
+    return ic;
 }
 
 // 0x446d60 FormCreate
@@ -78,6 +114,46 @@ MainWindow::MainWindow() {
     connect(m_main->action("actDatabaseMaintenance"), &QAction::triggered, this, [] { DriverEditor::instance()->open(nullptr); });
     // 0x447650
     connect(m_main->action("actNewProject"), &QAction::triggered, this, &MainWindow::newProject);
+
+    // Import TS parameters from image (toolbar button + Cmd+Shift+I + Cmd+V clipboard image)
+    auto *actImportImage = new QAction(makeImageImportIcon(), QStringLiteral("Import from image"), this);
+    actImportImage->setObjectName(QStringLiteral("actImportImage"));
+    actImportImage->setToolTip(QStringLiteral("Import TS parameters from image (⌘⇧I)"));
+    actImportImage->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+I")));
+    addAction(actImportImage);
+    connect(actImportImage, &QAction::triggered, this, [this] { importFromImage(); });
+    if (auto *tb = m_main->w<LclPanel>("ToolBar1")) {
+        auto *btn = new LclToolButton(tb);
+        btn->setObjectName(QStringLiteral("btnImportImage"));
+        btn->flat = true;
+        btn->setAutoRaise(true);
+        btn->setIconSize(QSize(32, 32));
+        btn->setDefaultAction(actImportImage);
+        btn->setToolButtonStyle(Qt::ToolButtonIconOnly);
+        auto *info = new LclInfo;
+        info->design = QRect(65, 0, 32, 36);
+        info->align = QStringLiteral("alNone");
+        btn->setProperty("lclInfo", QVariant::fromValue<void *>(info));
+        tb->relayout();
+    }
+    auto *pasteImgShortcut = new QShortcut(QKeySequence::Paste, this);
+    connect(pasteImgShortcut, &QShortcut::activated, this, [this] {
+        QWidget *fw = QApplication::focusWidget();
+        if (qobject_cast<QLineEdit *>(fw) || qobject_cast<QPlainTextEdit *>(fw)) return;
+        const QClipboard *cb = QApplication::clipboard();
+        if (!cb || !cb->mimeData()) return;
+        if (cb->mimeData()->hasImage()) {
+            QImage img = cb->image();
+            if (!img.isNull()) importFromImage(img);
+        } else if (cb->mimeData()->hasUrls()) {
+            for (const QUrl &u : cb->mimeData()->urls()) {
+                if (u.isLocalFile() && ImageImport::isSupportedImageFile(u.toLocalFile())) {
+                    importFromImage({}, u.toLocalFile());
+                    return;
+                }
+            }
+        }
+    });
     // 0x447640
     connect(m_main->action("actOptions"), &QAction::triggered, this, [this] {
 #ifdef HAVE_OPTIONS
@@ -182,6 +258,14 @@ void MainWindow::newProject() {
 #endif
 }
 
+void MainWindow::importFromImage(const QImage &img, const QString &path) {
+    if (auto p = ImageImport::run(this, img, path)) {
+        Projects::get().add(std::move(p));
+        m_list->refresh();
+        updateActions();
+    }
+}
+
 // 0x467c50: action states
 void MainWindow::updateActions() {
     auto &pj = Projects::get();
@@ -252,9 +336,20 @@ void MainWindow::closeEvent(QCloseEvent *e) {
 }
 
 void MainWindow::dragEnterEvent(QDragEnterEvent *e) {
-    if (e->mimeData()->hasUrls()) e->acceptProposedAction();
+    if (e->mimeData()->hasUrls() || e->mimeData()->hasImage()) e->acceptProposedAction();
 }
 void MainWindow::dropEvent(QDropEvent *e) {
-    for (const QUrl &u : e->mimeData()->urls())
-        if (u.isLocalFile()) openProject(u.toLocalFile());
+    if (e->mimeData()->hasImage()) {
+        QImage img = qvariant_cast<QImage>(e->mimeData()->imageData());
+        if (!img.isNull()) {
+            importFromImage(img);
+            return;
+        }
+    }
+    for (const QUrl &u : e->mimeData()->urls()) {
+        if (!u.isLocalFile()) continue;
+        QString local = u.toLocalFile();
+        if (ImageImport::isSupportedImageFile(local)) importFromImage({}, local);
+        else openProject(local);
+    }
 }

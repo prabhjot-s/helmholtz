@@ -247,14 +247,25 @@ void PlotView::paint(QPainter &p, int width, int height) // pboxPlotPaint 0x462b
     layout(width, height);     // 0x46d3b0
     drawGrid(p);               // 0x46c7e0 (+ 0x46cad0, 0x46c1b0)
     drawFrame(p);              // 0x46c110
+    if (cursorShown_) {        // underlying x/y axis dotted lines to read values off both axes
+        QColor bg = fromTColor(settings_.PlotColors.Background);
+        QColor curCol = (bg.lightness() > 128) ? QColor(32, 32, 32, 210) : QColor(230, 230, 230, 210);
+        QPen curPen(curCol, 1, Qt::CustomDashLine);
+        curPen.setDashPattern({3, 3});
+        p.setPen(curPen);
+        if (T_ <= curY_ && curY_ < B_) p.drawLine(L_, curY_, R_ - 1, curY_);
+        if (L_ <= curX_ && curX_ < R_) p.drawLine(curX_, T_, curX_, B_ - 1);
+    }
     for (const auto &s : series_)
         if (s.visible) drawSeries(p, s); // pen width 2 for the active project, else 1
-    if (cursorShown_) {        // XOR cross kept on the bitmap by 0x46b3c0
-        p.setCompositionMode(QPainter::RasterOp_NotDestination);
-        p.setPen(QPen(Qt::black, 1));
-        if (T_ < curY_ && curY_ < B_) p.drawLine(L_, curY_, R_ - 1, curY_);
-        if (L_ < curX_ && curX_ < R_) p.drawLine(curX_, T_, curX_, B_ - 1);
-        p.setCompositionMode(QPainter::CompositionMode_SourceOver);
+    if (cursorShown_ && L_ <= curX_ && curX_ < R_ && T_ <= curY_ && curY_ < B_) {
+        QColor bg = fromTColor(settings_.PlotColors.Background);
+        QColor curCol = (bg.lightness() > 128) ? QColor(20, 20, 20) : QColor(240, 240, 240);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        p.setPen(QPen(curCol, 1.5));
+        p.setBrush(bg);
+        p.drawEllipse(QPoint(curX_, curY_), 3, 3);
+        p.setRenderHint(QPainter::Antialiasing, false);
     }
     p.restore();
 }
@@ -265,7 +276,6 @@ void PlotView::drawGrid(QPainter &p) // 0x46c7e0
     const Colors &col = settings_.PlotColors;
     p.fillRect(QRect(0, 0, W_, H_), fromTColor(col.Background)); // Brush=Background; FillRect(ClientRect)
     p.setPen(QPen(fromTColor(col.LineOther), 1));                // Pen.Width=1, Pen.Color=LineOther
-    cursorShown_ = false;                                        // +0x48 := 0
 
     // Vertical (frequency) lines: 1..9 x decade from FreqStart up to (not incl.) FreqEnd.
     double decade = pw(10.0, (double)rnd(lg(fStart_)));
@@ -402,12 +412,12 @@ void PlotView::drawSeries(QPainter &p, const PlotSeries &s) // 0x46bb40
 void PlotView::hitTest(int x, double &f, double &v) // 0x46b3c0
 {
     if (x < L_) x = L_;
+    if (R_ > L_ && x >= R_) x = R_ - 1;
     f = frequencyOfX(x);
     const PlotSeries *a = activeSeries();
     v = a ? seriesValue(*a, f) : 0.0;
-    int y = (int)rnd((double)(B_ - T_) * ((yMax_ - v) / (yMax_ - yMin_))); // no +T (T is 0)
+    int y = (int)(T_ + rnd((double)(B_ - T_) * ((yMax_ - v) / (yMax_ - yMin_))));
     if (rel_) { f = f - refF_; v = v - refV_; }
-    // Old cross erased (pmNot), new one drawn at (x, y); paint() renders it.
     curX_ = x;
     curY_ = y;
     cursorShown_ = true;

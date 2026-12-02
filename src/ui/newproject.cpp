@@ -3,6 +3,7 @@
 #include "../testhooks.h"
 #include "appenv.h"
 #include "drivereditor.h"
+#include "imageimport.h"
 #include "parerrors.h"
 #include "unithelper.h"
 #include <QAbstractButton>
@@ -199,6 +200,24 @@ Wizard::Wizard() : f(new LclForm("TfrmNewProject", nullptr, this)), win(f->root(
         driverLoaded();
         btnNext()->click();
     });
+    // "From Image": import TS parameters from a screenshot or image file and create/render directly
+    if (auto *pnl = qobject_cast<LclPanel *>(f->obj("pnlDriverButtons"))) {
+        auto *btnImg = new LclToolButton(pnl);
+        btnImg->setObjectName(QStringLiteral("btnWizardFromImage"));
+        btnImg->setText(QStringLiteral("From Image"));
+        btnImg->setToolTip(QStringLiteral("Import TS parameters from a screenshot or image file"));
+        auto *info = new LclInfo;
+        info->design = QRect(5, 5, 112, 25);
+        info->align = QStringLiteral("alNone");
+        btnImg->setProperty("lclInfo", QVariant::fromValue<void *>(info));
+        pnl->relayout();
+        connect(btnImg, &QAbstractButton::clicked, this, [this] {
+            if (auto p = ImageImport::run(win)) {
+                result = std::move(p);
+                close();
+            }
+        });
+    }
     // 0x44f720 pnlDataStatusClick: FUN_004614f0 (TfrmParErrors) on the wizard's driver
     status->installEventFilter(this);
     if (auto *pb = qobject_cast<PaintBox *>(f->obj("pbEBP"))) pb->onPaint = [this](QPainter &p) { paintEBP(p); };

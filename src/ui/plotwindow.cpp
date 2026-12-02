@@ -25,9 +25,11 @@ PlotWindow::PlotWindow(LclForm *frame) : QObject(frame), m_frame(frame) {
     };
     m_box->onMouseMove = [this](QMouseEvent *e) {   // 0x462e20
         PlotReadout r = m_view.mouseMove(int(e->position().x()), e->buttons() & Qt::LeftButton);
-        if (onReadout) onReadout(r);
-        if (r.valid && onSignalFrequency && !r.signalFrequencyText.isEmpty()) onSignalFrequency(r.frequency);
-        m_box->update();
+        if (r.valid) {
+            if (onReadout) onReadout(r);
+            if (onSignalFrequency && !r.signalFrequencyText.isEmpty()) onSignalFrequency(r.frequency);
+            m_box->update();
+        }
     };
     m_box->onDblClick = [this](QMouseEvent *) {     // 0x4630b0
         m_view.doubleClick();
