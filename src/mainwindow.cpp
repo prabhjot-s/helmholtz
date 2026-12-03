@@ -98,6 +98,11 @@ MainWindow::MainWindow() {
     m_list = new ProjectManagerFrame(m_manager);
 #ifdef HAVE_PROJECTFRAME
     m_project = new ProjectFrame(m_projectFrame);
+    m_project->onBoxSimChanged = [this](bool active) {
+        if (m_boxSimActive == active) return;
+        m_boxSimActive = active;
+        updateProjectPanelHeight();
+    };
     m_project->show(nullptr);
 #endif
 
@@ -326,7 +331,19 @@ void MainWindow::fillOpenProjectMenu() {
     }
 }
 
-void MainWindow::resizeEvent(QResizeEvent *) { m_main->root()->setGeometry(rect()); }
+void MainWindow::updateProjectPanelHeight() {
+    if (auto *pfPanel = m_main->w<QWidget>("pnlProjectFrame")) {
+        const int h = m_boxSimActive ? qBound(380, height() * 58 / 100, 490) : 262;
+        if (LclInfo *i = lclInfo(pfPanel)) i->design.setHeight(h);
+        pfPanel->resize(pfPanel->width(), h);
+        if (auto *lp = qobject_cast<LclPanel *>(m_main->root())) lp->relayout();
+    }
+}
+
+void MainWindow::resizeEvent(QResizeEvent *) {
+    m_main->root()->setGeometry(rect());
+    if (m_boxSimActive) updateProjectPanelHeight();
+}
 
 // 0x447440
 void MainWindow::closeEvent(QCloseEvent *e) {

@@ -221,25 +221,46 @@ QWidget *clickthrough() {
         return true;
     });
     r->add("vents tab", [=] { return r->click("btnVents"); });
+    r->add("driver tab for 2 subs", [=] { return r->click("btnDriver"); });
+    r->add("set 2 drivers", [=] {
+        if (auto *sd = r->find<QComboBox>("sDrivers")) {
+            sd->setCurrentText(QStringLiteral("2"));
+            emit sd->textActivated(QStringLiteral("2"));
+        }
+        return true;
+    });
     r->add("box simulator tab", [=] { return r->click("btnBoxSimulator"); });
     r->add("box simulator apply vents", [=] {
+        auto *pf = r->find<QWidget>("pnlProjectFrame");
+        r->check(pf && pf->height() >= 360, QString("Box Simulator expands bottom panel height (%1 px)").arg(pf ? pf->height() : -1));
+        r->shot("box_simulator_2subs");
         auto *bs = r->find<QAbstractButton>("btnApplySquareVent");
         auto *br = r->find<QAbstractButton>("btnApplyRoundVent");
         if (!bs || !br) return false;
         r->check(bs->isEnabled() && br->isEnabled(), "Box Simulator suggests practical Round & Square vents");
         bs->click();
         OpenProject *p = Projects::get().active();
-        r->check(p && p->p.box.rearVent.shape == 2 && p->p.box.rearVent.length >= 0.04 && p->p.box.rearVent.length <= 0.85,
-                 QString("applied Square vent: %1 x %2 cm, L = %3 cm")
-                     .arg(p ? p->p.box.rearVent.dia1 * 100.0 : 0, 0, 'f', 1)
-                     .arg(p ? p->p.box.rearVent.dia2 * 100.0 : 0, 0, 'f', 1)
-                     .arg(p ? p->p.box.rearVent.length * 100.0 : 0, 0, 'f', 1));
+        r->check(p && p->p.box.Nd == 2, QString("Box Simulator tracks 2 drivers (Nd=%1)").arg(p ? p->p.box.Nd : 0));
+        r->check(p && p->p.box.rearVent.shape == 2 && p->p.box.rearVent.length >= 0.04 && p->p.box.rearVent.length <= 0.90,
+                 QString("applied Square vent: %1 x %2 in, L = %3 in")
+                     .arg(p ? p->p.box.rearVent.dia1 / 0.0254 : 0, 0, 'f', 2)
+                     .arg(p ? p->p.box.rearVent.dia2 / 0.0254 : 0, 0, 'f', 2)
+                     .arg(p ? p->p.box.rearVent.length / 0.0254 : 0, 0, 'f', 2));
         br->click();
-        r->check(p && p->p.box.rearVent.shape == 1 && p->p.box.rearVent.length >= 0.04 && p->p.box.rearVent.length <= 0.85,
-                 QString("applied Round vent: %1 x Ø%2 cm, L = %3 cm")
+        r->check(p && p->p.box.rearVent.shape == 1 && p->p.box.rearVent.length >= 0.04 && p->p.box.rearVent.length <= 0.90,
+                 QString("applied Round vent: %1 x Ø%2 in, L = %3 in")
                      .arg(p ? p->p.box.rearVent.num : 0)
-                     .arg(p ? p->p.box.rearVent.dia1 * 100.0 : 0, 0, 'f', 1)
-                     .arg(p ? p->p.box.rearVent.length * 100.0 : 0, 0, 'f', 1));
+                     .arg(p ? p->p.box.rearVent.dia1 / 0.0254 : 0, 0, 'f', 2)
+                     .arg(p ? p->p.box.rearVent.length / 0.0254 : 0, 0, 'f', 2));
+        return r->click("btnDriver");
+    });
+    r->add("box simulator collapsed", [=] {
+        auto *pf = r->find<QWidget>("pnlProjectFrame");
+        r->check(pf && pf->height() <= 280, QString("switching away collapses bottom panel (%1 px)").arg(pf ? pf->height() : -1));
+        if (auto *sd = r->find<QComboBox>("sDrivers")) {
+            sd->setCurrentText(QStringLiteral("1"));
+            emit sd->textActivated(QStringLiteral("1"));
+        }
         return true;
     });
     // every graph type

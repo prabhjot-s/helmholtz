@@ -126,7 +126,7 @@ void Project::syncPowerVoltage() {                                        // 0x4
 // ---------------------------------------------------------------- driver sim
 // Rational function in s=jw: record of 0xb8 bytes (num coeffs +0, den +0x58,
 // orders +0xb0/+0xb4). Evaluated by 0x4564b0 (Horner).
-struct Rational {
+struct SimRational {
     double a[11] = {}; double b[11] = {}; int n = 0, m = 0;
     cplx eval(double w) const {                                           // 0x4564b0
         cplx N = cx::make(a[n], 0.0);
@@ -149,7 +149,7 @@ struct DriverSim {
     double Cas = 0, Mas = 0, Res = 0, Rms = 0, Lea = 0, Kz = 0, Mas2 = 0, Kp = 0, Kspl = 0;
     double kTF = 0, kX = 0, kSPL = 0;       // +0x328 +0x330 +0x338
     double VasT = 0, QtsT = 0, QmsT = 0, QesT = 0, FsT = 0, SdT = 0, Rtot = 0; // +0x4b0..+0x4e0
-    Rational R1, R2;                        // +0x340, +0x3f8
+    SimRational R1, R2;                        // +0x340, +0x3f8
 
     void prepare() {                                                      // 0x45e090
         Rvc = 0;

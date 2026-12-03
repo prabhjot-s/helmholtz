@@ -23,7 +23,7 @@ struct VentRecommendation {
 };
 
 struct BoxDimensions {
-    double wallThickM = 0.018;
+    double wallThickM = 0.01905; // 0.75 in
     double driverDispM3 = 0.0025;
     double portDispM3 = 0.0;
     double netVolM3 = 0.0;
@@ -60,9 +60,13 @@ private:
 
     OpenProject *m_project = nullptr;
     bool m_updating = false;
+    int m_lastNd = -1;
+    int m_lastBoxType = -1;
+    double m_lastVr = -1.0;
 
+    QLabel *m_lblProjectSummary = nullptr;
     QComboBox *m_cbFit = nullptr;
-    QDoubleSpinBox *m_spThickMm = nullptr;
+    QDoubleSpinBox *m_spThickIn = nullptr;
     QDoubleSpinBox *m_spOuterW = nullptr;
     QDoubleSpinBox *m_spOuterH = nullptr;
     QDoubleSpinBox *m_spDriverDisp = nullptr;

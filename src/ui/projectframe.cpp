@@ -104,6 +104,7 @@ ProjectFrame::ProjectFrame(LclForm *frame, QObject *parent) : QObject(parent), m
     // 0x466790 sDriversChange
     auto *sd = w<QComboBox>("sDrivers");
     connect(sd, &QComboBox::textActivated, this, &ProjectFrame::driversChanged);
+    connect(sd, &QComboBox::currentIndexChanged, this, [this](int) { if (!m_updating) driversChanged(); });
     if (sd->lineEdit()) connect(sd->lineEdit(), &QLineEdit::textEdited, this, &ProjectFrame::driversChanged);
 
     // 0x466760 rbStandardChange / 0x466730 rbIsoBarikChange: Box.Isobarik := False/True; 0x465410;
@@ -214,8 +215,11 @@ ProjectFrame::ProjectFrame(LclForm *frame, QObject *parent) : QObject(parent), m
             connect(selBtns[i], &QAbstractButton::clicked, this, [tabs, page] { tabs->setCurrentWidget(page); });
         }
     }
-    connect(tabs, &QTabWidget::currentChanged, this, [selBtns](int i) {   // 0x466670 (by TabIndex)
+    connect(tabs, &QTabWidget::currentChanged, this, [this, tabs, selBtns](int i) {   // 0x466670 (by TabIndex)
         if (i >= 0 && i < 9 && selBtns[i]) selBtns[i]->setChecked(true);
+        const bool isSim = (m_boxSim && tabs->widget(i) == m_boxSim);
+        if (isSim) m_boxSim->refreshFromProject(m_p);
+        if (onBoxSimChanged) onBoxSimChanged(isSim);
     });
 
     // Box tab

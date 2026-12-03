@@ -23,6 +23,7 @@ protected:
 private:
     bool saveProject(OpenProject *p);           // 0x446be0
     void updateActions();                       // 0x467c50
+    void updateProjectPanelHeight();
     void fillOpenProjectMenu();                 // 0x4476f0
     void newProject();
     void importFromImage(const QImage &img = {}, const QString &path = {});
@@ -30,4 +31,5 @@ private:
     PlotWindow *m_plot = nullptr;
     ProjectManagerFrame *m_list = nullptr;
     ProjectFrame *m_project = nullptr;
+    bool m_boxSimActive = false;
 };

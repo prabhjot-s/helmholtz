@@ -23,6 +23,7 @@ public:
     void show(OpenProject *p);
     OpenProject *project() const { return m_p; }
     LclForm *form() const { return m_f; }
+    std::function<void(bool active)> onBoxSimChanged;
 
 protected:
     bool eventFilter(QObject *o, QEvent *e) override;
