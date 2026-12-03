@@ -156,13 +156,14 @@ ProjectFrame::ProjectFrame(LclForm *frame, QObject *parent) : QObject(parent), m
     m_boxSim = new BoxSimulatorWidget(tabs);
     m_boxSim->setObjectName(QStringLiteral("tabBoxSimulator"));
     tabs->addTab(m_boxSim, QStringLiteral("Box Simulator"));
-    m_boxSim->onApplyVent = [this](int shape, int num, double dia1M, double dia2M) {
+    m_boxSim->onApplyVent = [this](int shape, int num, double dia1M, double dia2M, double endCorr) {
         if (!m_p) return;
         Box &b = m_p->p.box;
         b.rearVent.shape = shape;
         b.rearVent.num = qMax(1, num);
         b.rearVent.dia1 = dia1M;
         b.rearVent.dia2 = (shape == 1) ? dia1M : dia2M;
+        b.rearVent.endCorrection = endCorr;
         b.rearVent.length = 0.0;
         setVisible(w<QWidget>("lblRMul"), shape == 2);
         setVisible(w<QWidget>("RSDia2"), shape == 2);
@@ -171,6 +172,8 @@ ProjectFrame::ProjectFrame(LclForm *frame, QObject *parent) : QObject(parent), m
         m_updating = true;
         if (auto *rsv = w<QComboBox>("RSVents"))
             rsv->setCurrentIndex(qBound(0, b.rearVent.num - 1, rsv->count() - 1));
+        if (auto *rec = w<QComboBox>("RSEndCorrection"))
+            rec->setEditText(QString::number(endCorr, 'f', 3));
         if (m_units) m_units->refresh(true);
         m_updating = false;
         placeUnitLabel("lblRsDia", shape == 2 ? "RSDia2" : "RSDia");

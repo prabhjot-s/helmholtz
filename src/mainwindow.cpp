@@ -333,7 +333,7 @@ void MainWindow::fillOpenProjectMenu() {
 
 void MainWindow::updateProjectPanelHeight() {
     if (auto *pfPanel = m_main->w<QWidget>("pnlProjectFrame")) {
-        const int h = m_boxSimActive ? qBound(380, height() * 58 / 100, 490) : 262;
+        const int h = m_boxSimActive ? qBound(420, height() * 62 / 100, 520) : 262;
         if (LclInfo *i = lclInfo(pfPanel)) i->design.setHeight(h);
         pfPanel->resize(pfPanel->width(), h);
         if (auto *lp = qobject_cast<LclPanel *>(m_main->root())) lp->relayout();

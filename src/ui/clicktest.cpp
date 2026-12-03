@@ -12,6 +12,7 @@
 #include <QColorDialog>
 #include <QComboBox>
 #include <QDir>
+#include <QDoubleSpinBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -232,26 +233,37 @@ QWidget *clickthrough() {
     r->add("box simulator tab", [=] { return r->click("btnBoxSimulator"); });
     r->add("box simulator apply vents", [=] {
         auto *pf = r->find<QWidget>("pnlProjectFrame");
-        r->check(pf && pf->height() >= 360, QString("Box Simulator expands bottom panel height (%1 px)").arg(pf ? pf->height() : -1));
-        r->shot("box_simulator_2subs");
-        auto *bs = r->find<QAbstractButton>("btnApplySquareVent");
-        auto *br = r->find<QAbstractButton>("btnApplyRoundVent");
-        if (!bs || !br) return false;
-        r->check(bs->isEnabled() && br->isEnabled(), "Box Simulator suggests practical Round & Square vents");
+        r->check(pf && pf->height() >= 400, QString("Box Simulator expands bottom panel height (%1 px)").arg(pf ? pf->height() : -1));
+        auto *ba = r->find<QAbstractButton>("btnApplyAeroVent");
+        auto *bs = r->find<QAbstractButton>("btnApplySlotVent");
+        auto *cbShape = r->find<QComboBox>("cbBoxShape");
+        auto *spTop = r->find<QDoubleSpinBox>("spTopDepthIn");
+        if (!ba || !bs) return false;
+        r->check(ba->isEnabled() && bs->isEnabled(), "Box Simulator suggests practical Aero & Slot vents");
         bs->click();
         OpenProject *p = Projects::get().active();
         r->check(p && p->p.box.Nd == 2, QString("Box Simulator tracks 2 drivers (Nd=%1)").arg(p ? p->p.box.Nd : 0));
-        r->check(p && p->p.box.rearVent.shape == 2 && p->p.box.rearVent.length >= 0.04 && p->p.box.rearVent.length <= 0.90,
-                 QString("applied Square vent: %1 x %2 in, L = %3 in")
+        r->check(p && p->p.box.rearVent.shape == 2 && p->p.box.rearVent.length >= 0.04 && p->p.box.rearVent.length <= 1.35,
+                 QString("applied Slot vent: %1 x %2 in, L = %3 in")
                      .arg(p ? p->p.box.rearVent.dia1 / 0.0254 : 0, 0, 'f', 2)
                      .arg(p ? p->p.box.rearVent.dia2 / 0.0254 : 0, 0, 'f', 2)
                      .arg(p ? p->p.box.rearVent.length / 0.0254 : 0, 0, 'f', 2));
-        br->click();
+        ba->click();
         r->check(p && p->p.box.rearVent.shape == 1 && p->p.box.rearVent.length >= 0.04 && p->p.box.rearVent.length <= 0.90,
-                 QString("applied Round vent: %1 x Ø%2 in, L = %3 in")
+                 QString("applied Aero vent: %1 x Ø%2 in, L = %3 in")
                      .arg(p ? p->p.box.rearVent.num : 0)
                      .arg(p ? p->p.box.rearVent.dia1 / 0.0254 : 0, 0, 'f', 2)
                      .arg(p ? p->p.box.rearVent.length / 0.0254 : 0, 0, 'f', 2));
+        if (cbShape && spTop) {
+            cbShape->setCurrentIndex(1); // Back Taper (Wedge)
+            QApplication::processEvents();
+            r->check(spTop->isEnabled(), QString("Back Taper unlocks customizable Top Depth (%1 in)").arg(spTop->value(), 0, 'f', 1));
+            r->shot("box_simulator_back_taper");
+            cbShape->setCurrentIndex(2); // Front Taper (Wedge)
+            QApplication::processEvents();
+            r->shot("box_simulator_front_taper");
+            cbShape->setCurrentIndex(0); // Back to Rectangular
+        }
         return r->click("btnDriver");
     });
     r->add("box simulator collapsed", [=] {

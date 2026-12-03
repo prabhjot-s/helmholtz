@@ -3,7 +3,7 @@ if(APPLE)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "Homebrew Qt 6 needs macOS 14.4")
     project(Helmholtz VERSION 1.2.0 LANGUAGES CXX OBJCXX)
 else()
-    project(Helmholtz VERSION 1.2.0 LANGUAGES CXX)
+    project(Helmholtz VERSION 1.3.0 LANGUAGES CXX)
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
