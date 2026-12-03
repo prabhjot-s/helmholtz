@@ -1,5 +1,6 @@
 #include "drivereditor.h"
 #include "appenv.h"
+#include "theme.h"
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDate>
@@ -57,6 +58,43 @@ DriverEditor::DriverEditor() : m_form(new LclForm("TfrmDriverEditor", nullptr, t
     });
     if (auto *b = qobject_cast<QAbstractButton *>(m_form->obj("btnClose")))
         connect(b, &QAbstractButton::clicked, m_form->root(), &QWidget::close);
+    wisd::ui::markPrimaryButton(m_form->w<QAbstractButton>("btnSave"), true);
+
+    // Give the Driver Editor enough width so all 4 tab titles fit cleanly without < > scroll buttons
+    m_form->root()->resize(660, m_form->root()->height());
+    if (auto *p1 = qobject_cast<LclPanel *>(m_form->obj("Panel1"))) {
+        if (LclInfo *i = lclInfo(p1)) i->design.setWidth(650);
+        p1->relayout();
+    }
+    if (auto *pg = qobject_cast<QWidget *>(m_form->obj("pgDriverData"))) {
+        if (LclInfo *i = lclInfo(pg)) i->design.setWidth(644);
+        pg->resize(644, pg->height());
+    }
+    // Fix "mm peak" / "Hc" overlap and widen tight numeric fields in tabParameters
+    for (const char *n : {"Label9", "Label50", "Label49", "Label14", "edHc", "edHg", "edXlim", "edUSPL", "lblHc", "lblHg", "lblXlim", "lblUSPL"}) {
+        if (auto *w = qobject_cast<QWidget *>(m_form->obj(n)))
+            if (LclInfo *i = lclInfo(w)) i->design.translate(16, 0);
+    }
+    if (auto *edk = qobject_cast<QWidget *>(m_form->obj("edKLe")))
+        if (LclInfo *i = lclInfo(edk)) i->design.setRect(202, i->design.top(), 68, i->design.height());
+    if (auto *lk = qobject_cast<QWidget *>(m_form->obj("lblKLe")))
+        if (LclInfo *i = lclInfo(lk)) i->design.setRect(274, i->design.top(), 60, i->design.height());
+    if (auto *edr = qobject_cast<QWidget *>(m_form->obj("edRms")))
+        if (LclInfo *i = lclInfo(edr)) i->design.setWidth(66);
+    if (auto *lr = qobject_cast<QWidget *>(m_form->obj("lblRms")))
+        if (LclInfo *i = lclInfo(lr)) i->design.moveLeft(i->design.left() + 6);
+    if (auto *edb = qobject_cast<QWidget *>(m_form->obj("edBl")))
+        if (LclInfo *i = lclInfo(edb)) i->design.setWidth(66);
+    if (auto *lb = qobject_cast<QWidget *>(m_form->obj("lblBl")))
+        if (LclInfo *i = lclInfo(lb)) i->design.moveLeft(i->design.left() + 6);
+    if (auto *tp = qobject_cast<LclPanel *>(m_form->obj("tabParameters"))) tp->relayout();
+
+    // Replace pixelated driver dimension bitmap with crisp vector schematic
+    if (auto *img2 = qobject_cast<QLabel *>(m_form->obj("Image2"))) {
+        if (LclInfo *i = lclInfo(img2)) i->autoSize = false;
+        img2->setPixmap(wisd::ui::driverDimensionSchematic(img2->size()));
+    }
+
     // the colour legend panels
     for (auto [name, c] : {std::pair{"pnlEntered", QColor(0, 128, 0)}, {"pnlCalculated", QColor(0, 0, 255)}})
         if (auto *p = qobject_cast<LclPanel *>(m_form->obj(name))) p->fill = c;

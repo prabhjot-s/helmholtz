@@ -8,6 +8,7 @@
 #include <memory>
 
 class QLineEdit;
+class QLabel;
 class QComboBox;
 class QMenu;
 
@@ -63,6 +64,9 @@ private:
     void modifyFilter();                          // 0x467070
     void openFilterEditor(wisd::Filter *f);
     void airUnitClicked(const char *panel, const char *label);
+    void syncAltVolumes(bool force = false);
+    void altVolumeEdited(bool rear);
+    void swapAltVolumeUnit(bool rear);
 
     LclForm *m_f;
     OpenProject *m_p = nullptr;                   // +0x728
@@ -74,4 +78,8 @@ private:
     QPoint m_last;                                // +0x748/+0x74c
     QColor m_dialogColor;                         // ColorDialog1.Color
     wisd::FilterProjectInfo m_filterInfo;
+    QLineEdit *m_reVolumeAlt = nullptr;
+    QLineEdit *m_feVolumeAlt = nullptr;
+    QLabel *m_lblReVolumeAlt = nullptr;
+    QLabel *m_lblFeVolumeAlt = nullptr;
 };

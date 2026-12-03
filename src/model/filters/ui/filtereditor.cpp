@@ -1,4 +1,5 @@
 #include "filtereditor.h"
+#include "../../../ui/theme.h"
 
 #include <QAbstractButton>
 #include <QComboBox>
@@ -38,13 +39,23 @@ FilterEditorController::FilterEditorController(QWidget *window,
         m_ed[i] = qobject_cast<QLineEdit *>(lookup(QString("edPar%1").arg(i + 1)));
         m_lbl[i] = qobject_cast<QLabel *>(lookup(QString("lblPar%1").arg(i + 1)));
         m_unit[i] = qobject_cast<QLabel *>(lookup(QString("lblPar%1Unit").arg(i + 1)));
-        if (m_ed[i]) QObject::connect(m_ed[i], &QLineEdit::textChanged, m_ed[i], [this] { parChanged(); });
+        if (m_ed[i]) {
+            m_ed[i]->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            m_ed[i]->setFont(wisd::ui::tabularFont(m_ed[i]->font()));
+            m_ed[i]->resize(58, m_ed[i]->height());
+            if (m_unit[i]) m_unit[i]->move(m_ed[i]->x() + 62, m_unit[i]->y());
+            QObject::connect(m_ed[i], &QLineEdit::textChanged, m_ed[i], [this] { parChanged(); });
+        }
     }
     if (m_cbType)
         QObject::connect(m_cbType, qOverload<int>(&QComboBox::currentIndexChanged), m_cbType, [this] { if (!m_updating) typeChanged(); });
     if (m_cbSubType)
         QObject::connect(m_cbSubType, qOverload<int>(&QComboBox::currentIndexChanged), m_cbSubType, [this] { if (!m_updating) subTypeChanged(); });
-    if (m_btnAdd) QObject::connect(m_btnAdd, &QAbstractButton::clicked, m_btnAdd, [this] { add(); });
+    if (m_btnAdd) {
+        QObject::connect(m_btnAdd, &QAbstractButton::clicked, m_btnAdd, [this] { add(); });
+        m_btnAdd->setIcon(wisd::ui::vectorIcon(wisd::ui::IconId::Plus, QColor(255, 255, 255), 14));
+        wisd::ui::markPrimaryButton(m_btnAdd, true);
+    }
     if (m_btnCancel) QObject::connect(m_btnCancel, &QAbstractButton::clicked, m_btnCancel, [this] { cancel(); });
 }
 
@@ -103,7 +114,7 @@ void FilterEditorController::setLabels() {
         bool vis = (int)ps.size() > i;
         if (vis) {
             m_lbl[i]->setText(QString::fromStdString(ps[i].name));
-            m_unit[i]->setText(QString::fromStdString(ps[i].unit));
+            m_unit[i]->setText(wisd::ui::prettyUnit(QString::fromStdString(ps[i].unit)));
         }
         m_ed[i]->setVisible(vis);    // 0x45cec0
         m_lbl[i]->setVisible(vis);

@@ -36,6 +36,7 @@ void AppEnv::init() {
         }
     }
     userName = qEnvironmentVariable("USER");
+    if (userName.isEmpty()) userName = qEnvironmentVariable("USERNAME");
     settings.initPaths(base, QCoreApplication::applicationDirPath());
     settings.UserName = userName;
     settings.load();

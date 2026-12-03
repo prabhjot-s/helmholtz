@@ -8,6 +8,7 @@
 #include "../testhooks.h"
 #include "appenv.h"
 #include "drivereditor.h"
+#include "theme.h"
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCheckBox>
@@ -161,6 +162,98 @@ ProjectFrame::ProjectFrame(LclForm *frame, QObject *parent) : QObject(parent), m
     // Box tab
     connect(w<QAbstractButton>("btnRAdv"), &QAbstractButton::clicked, this, [this] { advMenu(true); });
     connect(w<QAbstractButton>("btnFAdv"), &QAbstractButton::clicked, this, [this] { advMenu(false); });
+    for (const char *an : {"btnRAdv", "btnFAdv"}) {
+        if (auto *ab = qobject_cast<LclToolButton *>(m_f->obj(an))) {
+            ab->setText(QStringLiteral("Chamber Losses…"));
+            ab->flat = false;
+            ab->setToolButtonStyle(Qt::ToolButtonTextOnly);
+            if (LclInfo *i = lclInfo(ab)) {
+                i->design.setTop(119);
+                i->design.setHeight(23);
+            }
+        }
+    }
+    // Hide legacy bright-green bottom-left Color button & container frame
+    if (auto *p = w<QWidget>("pnlLineChooser")) p->hide();
+    if (auto *cp = w<QWidget>("colorPanel")) cp->hide();
+    // Polish vent chamber spacing so "Cross area" / unit labels and "1st port resonance" never collide,
+    // and widen vent diameter combos so numeric values aren't clipped
+    struct VentCol { const char *cap, *pnl; int x; };
+    for (const VentCol &vc : {VentCol{"pnlRearVentCaption", "pnlRearVents", 6},
+                              VentCol{"pnlFrontVentCaption", "pnlFrontVents", 268},
+                              VentCol{"pnlIntraVentCaption", "pnlIntraVents", 530}}) {
+        if (auto *cap = w<QWidget>(vc.cap); auto *pnl = w<QWidget>(vc.pnl)) {
+            if (LclInfo *ci = lclInfo(cap)) ci->design = QRect(vc.x, ci->design.top(), 252, ci->design.height());
+            if (LclInfo *pi = lclInfo(pnl)) pi->design = QRect(vc.x, pi->design.top(), 252, pi->design.height());
+            for (QObject *ko : pnl->children()) {
+                if (auto *kw = qobject_cast<QWidget *>(ko)) {
+                    if (LclInfo *ki = lclInfo(kw)) {
+                        if (ki->design.left() >= 85) ki->design.moveLeft(ki->design.left() + 34);
+                        if (kw->objectName() == QLatin1String("RSDia") || kw->objectName() == QLatin1String("FSDia") ||
+                            kw->objectName() == QLatin1String("ISDia"))
+                            ki->design.setWidth(qMax(ki->design.width(), 68));
+                        if (kw->objectName() == QLatin1String("lblRsDia") || kw->objectName() == QLatin1String("lblFsDia") ||
+                            kw->objectName() == QLatin1String("lblIsDia"))
+                            ki->design.moveLeft(ki->design.left() + 10);
+                    }
+                }
+            }
+            if (auto *lp = qobject_cast<LclPanel *>(pnl)) lp->relayout();
+        }
+    }
+    if (auto *vt = qobject_cast<LclPanel *>(m_f->obj("tabVents"))) vt->relayout();
+
+    // Dual Volume display & editing (L and ft³ simultaneously in Box tab for Rear & Front chambers)
+    auto addAltVol = [this](const char *capName, const char *pnlName, int x, const char *primName,
+                            const char *primLblName, const char *altName, const char *altLblName,
+                            QLineEdit **outEd, QLabel **outLbl, bool rear) {
+        auto *cap = qobject_cast<QWidget *>(m_f->obj(capName));
+        auto *pnl = qobject_cast<LclPanel *>(m_f->obj(pnlName));
+        if (!pnl) return;
+        if (cap) if (LclInfo *ci = lclInfo(cap)) ci->design = QRect(x, ci->design.top(), 208, ci->design.height());
+        if (LclInfo *pi = lclInfo(pnl)) pi->design = QRect(x, pi->design.top(), 208, pi->design.height());
+
+        if (auto *pe = edit(primName))
+            if (LclInfo *i = lclInfo(pe)) i->design = QRect(1, 16, 68, 23);
+        if (auto *pl = w<QLabel>(primLblName))
+            if (LclInfo *i = lclInfo(pl)) { i->autoSize = false; i->design = QRect(73, 19, 24, 16); }
+
+        auto *ed = new QLineEdit(pnl);
+        ed->setObjectName(QString::fromLatin1(altName));
+        ed->setAlignment(Qt::AlignRight);
+        ed->setFont(wisd::ui::tabularFont(ed->font()));
+        auto *ei = new LclInfo;
+        ei->design = QRect(102, 16, 68, 23);
+        ed->setProperty("lclInfo", QVariant::fromValue<void *>(ei));
+        ed->setProperty("altVolRear", rear);
+        ed->installEventFilter(this);
+
+        auto *lbl = new QLabel(QStringLiteral("-"), pnl);
+        lbl->setObjectName(QString::fromLatin1(altLblName));
+        lbl->setCursor(Qt::PointingHandCursor);
+        auto *li = new LclInfo;
+        li->autoSize = false;
+        li->design = QRect(174, 19, 28, 16);
+        lbl->setProperty("lclInfo", QVariant::fromValue<void *>(li));
+        lbl->setProperty("altVolRear", rear);
+        lbl->installEventFilter(this);
+
+        connect(ed, &QLineEdit::textEdited, this, [this, rear] { altVolumeEdited(rear); });
+        connect(ed, &QLineEdit::editingFinished, this, [this] { syncAltVolumes(true); });
+
+        pnl->relayout();
+        *outEd = ed;
+        *outLbl = lbl;
+    };
+    addAltVol("pnlRearChamberCaption", "pnlRearChamber", 6, "ReVolume", "lblReVolume",
+              "ReVolumeAlt", "lblReVolumeAlt", &m_reVolumeAlt, &m_lblReVolumeAlt, true);
+    addAltVol("pnlFrontChamberCaption", "pnlFrontChamber", 224, "FeVolume", "lblFeVolume",
+              "FeVolumeAlt", "lblFeVolumeAlt", &m_feVolumeAlt, &m_lblFeVolumeAlt, false);
+    if (auto *pic = w<QLabel>("BoxPic")) {
+        if (QWidget *host = pic->parentWidget())
+            if (LclInfo *hi = lclInfo(host)) hi->design.moveLeft(446);
+    }
+    if (auto *bt = qobject_cast<LclPanel *>(m_f->obj("tabBox"))) bt->relayout();
     auto q = [this](const char *item, const char *caption, const char *label, double Box::*field) {
         if (auto *a = qobject_cast<QAction *>(m_f->obj(item)))
             connect(a, &QAction::triggered, this, [this, caption, label, field] { if (m_p) editQ(caption, label, &(m_p->p.box.*field)); });
@@ -230,8 +323,8 @@ void ProjectFrame::show(OpenProject *p) {
     bindAll();
     fill();                                 // 0x463f10
     // lblFsDia / lblRsDia := unit name of FSDia / RSDia (0x451410)
-    w<QLabel>("lblFsDia")->setText(QString::fromUtf8(unitDef(tagOf(w<QWidget>("FSDia")), unitIndexFor("FSDia")).name));
-    w<QLabel>("lblRsDia")->setText(QString::fromUtf8(unitDef(tagOf(w<QWidget>("RSDia")), unitIndexFor("RSDia")).name));
+    w<QLabel>("lblFsDia")->setText(wisd::ui::prettyUnit(QString::fromUtf8(unitDef(tagOf(w<QWidget>("FSDia")), unitIndexFor("FSDia")).name)));
+    w<QLabel>("lblRsDia")->setText(wisd::ui::prettyUnit(QString::fromUtf8(unitDef(tagOf(w<QWidget>("RSDia")), unitIndexFor("RSDia")).name)));
     m_units->updateUnitLabels();            // 0x469ed0
     driverEdited();                         // 0x463e30
     p->p.U = 0.0;
@@ -304,6 +397,8 @@ void ProjectFrame::bindAll() {
         L(n)->removeEventFilter(this);
         L(n)->installEventFilter(this);
     }
+    u.onRefreshed = [this] { syncAltVolumes(false); };
+    syncAltVolumes(true);
 }
 
 // 0x463f10: everything that depends on the box type and the project's values
@@ -385,7 +480,7 @@ void ProjectFrame::fill() {
     auto front = [this](bool v) { setVisible(w<QWidget>("pnlFrontChamber"), v); setVisible(w<QWidget>("pnlFrontChamberCaption"), v); };
     switch (type) {
     case 0:
-        caption = "closed";
+        caption = "Closed";
         setVisible(w<QWidget>("btnVents"), false);
         edit("FeVolume")->setText("0");
         edit("FeTune")->setText("0");
@@ -395,41 +490,41 @@ void ProjectFrame::fill() {
         setVisible(w<QWidget>("pnlQtc"), true);
         front(false);
         ventPanels(2, false); ventPanels(1, false); ventPanels(0, false);
-        pic->setPixmap(QPixmap(":/images/BMP1.png"));
+        pic->setPixmap(wisd::ui::boxSchematic(0, pic->size()));
         break;
     case 1:
-        caption = "vented";
+        caption = "Vented";
         b.rearVent.Fb = b.Fr;                       // 0x468ae0(rear vent, Fr)
         front(false);
         ventPanels(2, false); ventPanels(1, false); ventPanels(0, true);
-        pic->setPixmap(QPixmap(":/images/BMP2.png"));
+        pic->setPixmap(wisd::ui::boxSchematic(1, pic->size()));
         break;
     case 2:
-        caption = "4th order bandpass";
+        caption = "4th-Order Bandpass";
         b.frontVent.Fb = b.Ff;
         w<QLabel>("lbFr")->setText("Frc");
         w<QWidget>("ReTune")->setEnabled(false);
         front(true);
         ventPanels(2, true); ventPanels(1, false); ventPanels(0, false);
-        pic->setPixmap(QPixmap(":/images/BMP3.png"));
+        pic->setPixmap(wisd::ui::boxSchematic(2, pic->size()));
         break;
     case 3:
-        caption = "6th order bandpass";
+        caption = "6th-Order Bandpass";
         b.frontVent.Fb = b.Ff;
         b.rearVent.Fb = b.Fr;
         front(true);
         ventPanels(2, true); ventPanels(1, false); ventPanels(0, true);
-        pic->setPixmap(QPixmap(":/images/BMP4.png"));
+        pic->setPixmap(wisd::ui::boxSchematic(3, pic->size()));
         break;
     case 4:
-        caption = "passive radiator";
+        caption = "Passive Radiator";
         w<QLabel>("lbFr")->setText("Fh");
         setVisible(w<QWidget>("btnVents"), false);
         setVisible(w<QWidget>("btnPassiveRadiator"), true);
         w<QWidget>("ReTune")->setEnabled(false);
         front(false);
         ventPanels(2, false); ventPanels(1, false); ventPanels(0, false);
-        pic->setPixmap(QPixmap(":/images/BMP5.png"));
+        pic->setPixmap(wisd::ui::boxSchematic(4, pic->size()));
         break;
     case 5:
         caption = "ABC";
@@ -437,7 +532,7 @@ void ProjectFrame::fill() {
         b.rearVent.Fb = b.Fr;
         front(true);
         ventPanels(2, true); ventPanels(1, true); ventPanels(0, true);
-        pic->setPixmap(QPixmap(":/images/BMP6.png"));
+        pic->setPixmap(wisd::ui::boxSchematic(5, pic->size()));
         break;
     }
     if (auto *bt = qobject_cast<LclPanel *>(m_f->obj("sBoxType"))) { bt->caption = caption; bt->update(); }
@@ -490,7 +585,8 @@ void ProjectFrame::ventPanels(int which, bool v) {
 void ProjectFrame::placement() {
     bool iso = m_p->p.box.isobarik;
     setVisible(w<QWidget>("lblDriverPair"), iso);
-    w<QLabel>("PlacePic")->setPixmap(QPixmap(iso ? ":/images/PLACEISO.png" : ":/images/PLACENOR.png"));
+    auto *pp = w<QLabel>("PlacePic");
+    pp->setPixmap(wisd::ui::placementSchematic(iso, pp->size()));
 }
 
 // 0x4654b0: label font colour blue ($FF0000) when the drag lock is on, else black
@@ -521,8 +617,8 @@ void ProjectFrame::environment() {
         sp->caption = dp->caption = "N/A";                    // except branch
     }
     sp->update(); dp->update();
-    w<QLabel>("lblAirSpeed")->setText(QString::fromUtf8(unitDef(tagOf(sp), unitIndexFor("pnlAirSpeed")).name));
-    w<QLabel>("lblAirDensity")->setText(QString::fromUtf8(unitDef(tagOf(dp), unitIndexFor("pnlAirDensity")).name));
+    w<QLabel>("lblAirSpeed")->setText(wisd::ui::prettyUnit(QString::fromUtf8(unitDef(tagOf(sp), unitIndexFor("pnlAirSpeed")).name)));
+    w<QLabel>("lblAirDensity")->setText(wisd::ui::prettyUnit(QString::fromUtf8(unitDef(tagOf(dp), unitIndexFor("pnlAirDensity")).name)));
 }
 
 // UnitLabelClick on lblAirSpeed/lblAirDensity (0x466950 -> 0x469c30): next unit for the panel
@@ -532,7 +628,7 @@ void ProjectFrame::airUnitClicked(const char *panel, const char *label) {
     int u = nextUnit(q, unitIndexFor(panel));
     unitIndex().set(panel, int(q), u);
     saveUnitIndex();
-    w<QLabel>(label)->setText(QString::fromUtf8(unitDef(q, u).name));
+    w<QLabel>(label)->setText(wisd::ui::prettyUnit(QString::fromUtf8(unitDef(q, u).name)));
     double v = QString(panel) == "pnlAirSpeed" ? m_soundVelocity : m_airDensity;
     if (pn->caption != "N/A") { pn->caption = QString::fromStdString(format(q, u, v)); pn->update(); }
 }
@@ -594,6 +690,52 @@ void ProjectFrame::derivedValues() {
     if (d.hasFp) {                             // idx 2 -> PR Fsm, edFsm text
         if (QLineEdit *e = edit("edFsm")) e->setText(QString::fromStdString(format(tagOf(e), unitIndexFor("edFsm"), d.Fp)));
     }
+}
+
+static int altVolumeUnit(const char *primaryEditName) {
+    // 1 = L, 3 = ft^3 (src/model/driver/units.cpp Volume table). Keep both L and ft^3 visible.
+    return (unitIndexFor(QString::fromLatin1(primaryEditName)) == 3) ? 1 : 3;
+}
+
+void ProjectFrame::syncAltVolumes(bool force) {
+    auto syncOne = [force](QLineEdit *ed, QLabel *lbl, const char *primName, double siVal) {
+        if (!ed || !lbl) return;
+        const int u = altVolumeUnit(primName);
+        lbl->setText(wisd::ui::prettyUnit(QString::fromUtf8(unitDef(Quantity::Volume, u).name)));
+        if (!force && ed->hasFocus()) return;
+        ed->setText(QString::fromStdString(format(Quantity::Volume, u, siVal)));
+        ed->setCursorPosition(0);
+    };
+    if (!m_p) return;
+    syncOne(m_reVolumeAlt, m_lblReVolumeAlt, "ReVolume", m_p->p.box.Vr);
+    syncOne(m_feVolumeAlt, m_lblFeVolumeAlt, "FeVolume", m_p->p.box.Vf);
+}
+
+void ProjectFrame::altVolumeEdited(bool rear) {
+    if (m_updating || !m_p) return;
+    QLineEdit *ed = rear ? m_reVolumeAlt : m_feVolumeAlt;
+    const char *primName = rear ? "ReVolume" : "FeVolume";
+    if (!ed) return;
+    const int u = altVolumeUnit(primName);
+    double si = parseToSI(Quantity::Volume, u, ed->text().toStdString());
+    if (rear) m_p->p.box.Vr = si;
+    else m_p->p.box.Vf = si;
+    updateVents();
+    m_units->refresh(false);
+    replot(true);
+}
+
+void ProjectFrame::swapAltVolumeUnit(bool rear) {
+    const char *primName = rear ? "ReVolume" : "FeVolume";
+    int cur = unitIndexFor(QString::fromLatin1(primName));
+    int next = (cur == 3) ? 1 : 3;
+    unitIndex().set(primName, int(Quantity::Volume), next);
+    saveUnitIndex();
+    if (m_units) {
+        m_units->updateUnitLabel(edit(primName));
+        m_units->refresh(true);
+    }
+    syncAltVolumes(true);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -727,20 +869,21 @@ void ProjectFrame::boxPicDown(int button, QPoint pos) {
         switch (t) {
         case 0: case 4:
             setTextColor(edit("ReVolume"), teal);
+            setTextColor(m_reVolumeAlt, teal);
             setTextColor(edit("edPRDeltaMass"), teal);
             break;
         case 1: case 3: case 5:
-            if (m_lockVr) setTextColor(edit("ReVolume"), teal);
+            if (m_lockVr) { setTextColor(edit("ReVolume"), teal); setTextColor(m_reVolumeAlt, teal); }
             if (m_lockFr) setTextColor(edit("ReTune"), teal);
             break;
         case 2:
-            if (m_lockVr) setTextColor(edit("ReVolume"), teal);
+            if (m_lockVr) { setTextColor(edit("ReVolume"), teal); setTextColor(m_reVolumeAlt, teal); }
             break;
         }
     } else if (button == 1) {
         m_last = pos;
         if (t == 2 || t == 3 || t == 5) {
-            if (m_lockVf) setTextColor(edit("FeVolume"), teal);
+            if (m_lockVf) { setTextColor(edit("FeVolume"), teal); setTextColor(m_feVolumeAlt, teal); }
             if (m_lockFf) setTextColor(edit("FeTune"), teal);
         }
     }
@@ -789,12 +932,13 @@ void ProjectFrame::boxPicUp(int button) {
     int t = int(m_p->p.box.type);
     if (button == 0) {
         switch (t) {
-        case 0: case 4: setTextColor(edit("ReVolume"), normal); setTextColor(edit("edPRDeltaMass"), normal); break;
-        case 1: case 3: case 5: setTextColor(edit("ReVolume"), normal); setTextColor(edit("ReTune"), normal); break;
-        case 2: setTextColor(edit("ReVolume"), normal); break;
+        case 0: case 4: setTextColor(edit("ReVolume"), normal); setTextColor(m_reVolumeAlt, normal); setTextColor(edit("edPRDeltaMass"), normal); break;
+        case 1: case 3: case 5: setTextColor(edit("ReVolume"), normal); setTextColor(m_reVolumeAlt, normal); setTextColor(edit("ReTune"), normal); break;
+        case 2: setTextColor(edit("ReVolume"), normal); setTextColor(m_reVolumeAlt, normal); break;
         }
     } else if (button == 1 && (t == 2 || t == 3 || t == 5)) {
         setTextColor(edit("FeVolume"), normal);
+        setTextColor(m_feVolumeAlt, normal);
         setTextColor(edit("FeTune"), normal);
     }
 }
@@ -830,7 +974,9 @@ void ProjectFrame::editQ(const char *caption, const char *label, double *v) {
 // 0x465d50 colorPanelClick
 void ProjectFrame::colorClicked() {
     if (!m_p) return;
-    QColor c = QColorDialog::getColor(m_dialogColor, m_f->root());
+    QColor c = QColorDialog::getColor(m_p->color(), m_f->root()->window(),
+                                      QStringLiteral("Choose Curve Color"),
+                                      QColorDialog::DontUseNativeDialog);
     if (c.isValid()) {
         m_dialogColor = c;
         if (auto *cp = qobject_cast<LclPanel *>(m_f->obj("colorPanel"))) { cp->fill = c; cp->update(); }
@@ -892,7 +1038,19 @@ bool ProjectFrame::eventFilter(QObject *o, QEvent *e) {
     if (e->type() == QEvent::KeyPress) {
         if (auto *le = qobject_cast<QLineEdit *>(o)) {
             int k = static_cast<QKeyEvent *>(e)->key();
-            if (k == Qt::Key_Up || k == Qt::Key_Down) { keyDownSlide(le, k); return true; }
+            if (k == Qt::Key_Up || k == Qt::Key_Down) {
+                if ((le == m_reVolumeAlt || le == m_feVolumeAlt) && m_p) {
+                    const bool rear = (le == m_reVolumeAlt);
+                    const int u = altVolumeUnit(rear ? "ReVolume" : "FeVolume");
+                    double v = parseToSI(Quantity::Volume, u, le->text().toStdString());
+                    v = nudge(v, k == Qt::Key_Up);
+                    le->setText(QString::fromStdString(format(Quantity::Volume, u, v)));
+                    altVolumeEdited(rear);
+                    return true;
+                }
+                keyDownSlide(le, k);
+                return true;
+            }
         }
         return false;
     }
@@ -923,6 +1081,8 @@ bool ProjectFrame::eventFilter(QObject *o, QEvent *e) {
     else if (n == "colorPanel") colorClicked();
     else if (n == "lblAirSpeed") airUnitClicked("pnlAirSpeed", "lblAirSpeed");
     else if (n == "lblAirDensity") airUnitClicked("pnlAirDensity", "lblAirDensity");
+    else if (o == m_lblReVolumeAlt) swapAltVolumeUnit(true);
+    else if (o == m_lblFeVolumeAlt) swapAltVolumeUnit(false);
     else if (m_units && (n == "lblRsDia" || n == "lblFsDia" || n == "lblIsDia")) {
         // 0x469c30: every pair bound to this label gets the next unit
         const char *pairs[3][2] = {{"RSDia", "RSDia2"}, {"FSDia", "FSDia2"}, {"ISDia", "ISDia2"}};

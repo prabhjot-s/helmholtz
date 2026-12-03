@@ -5,6 +5,7 @@
 #include "drivereditor.h"
 #include "imageimport.h"
 #include "parerrors.h"
+#include "theme.h"
 #include "unithelper.h"
 #include <QAbstractButton>
 #include <QApplication>
@@ -17,6 +18,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QPainterPath>
 #include <QPainter>
 #include <QPlainTextEdit>
 #include <QRadioButton>
@@ -56,19 +58,26 @@ struct DriverDB {
         loaded = true;
     }
     // 0x452420: tree = brand nodes (first appearance order) with the models under them; the
-    // model node's Data is the driver object.
-    void fillTree(QTreeWidget *t) {
+    // model node's Data is the driver object. Supports optional real-time brand/model search filter.
+    void fillTree(QTreeWidget *t, const QString &filter = QString()) {
         ensureLoaded();
         t->clear();
+        QString q = filter.trimmed();
         QHash<QString, QTreeWidgetItem *> brands;   // TStringList IndexOf (case-insensitive by default)
         for (int i = 0; i < int(drivers.size()); ++i) {
             QString brand = latin1(drivers[i]->brand);
+            QString model = latin1(drivers[i]->model);
+            if (!q.isEmpty()) {
+                QString full = brand + QLatin1Char(' ') + model;
+                if (!full.contains(q, Qt::CaseInsensitive)) continue;
+            }
             QTreeWidgetItem *&node = brands[brand.toLower()];
             if (!node) {
                 node = new QTreeWidgetItem(t, {brand});
                 node->setData(0, Qt::UserRole, -1);
+                if (!q.isEmpty()) node->setExpanded(true);
             }
-            auto *it = new QTreeWidgetItem(node, {latin1(drivers[i]->model)});
+            auto *it = new QTreeWidgetItem(node, {model});
             it->setData(0, Qt::UserRole, i);
         }
     }
@@ -85,6 +94,7 @@ public:
     QWidget *win;
     QTabWidget *pc;
     QTreeWidget *tree;
+    QLineEdit *edFilter = nullptr;
     LclPanel *status;
     UnitHelper units;                     // +0x574
     PassiveRadiator pr;                   // +0x56c TPassiveRadiator
@@ -135,6 +145,9 @@ protected:
 Wizard::Wizard() : f(new LclForm("TfrmNewProject", nullptr, this)), win(f->root()) {
     win->setWindowFlags(Qt::Dialog | Qt::WindowStaysOnTopHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
     win->setWindowModality(Qt::ApplicationModal);
+    win->setFixedSize(368, 468);
+    if (auto *rp = qobject_cast<LclPanel *>(win)) rp->borderWidth = 8;
+
     pc = w<QTabWidget>("PC");
     pc->tabBar()->hide();                 // 0x53d060(PC, False): ShowTabs := False
     pc->setDocumentMode(true);
@@ -142,6 +155,64 @@ Wizard::Wizard() : f(new LclForm("TfrmNewProject", nullptr, this)), win(f->root(
     status = w<LclPanel>("pnlDataStatus");
     status->setCursor(Qt::PointingHandCursor);
     status->captionAlign = Qt::AlignHCenter;
+    if (LclInfo *si = lclInfo(status)) si->design.setHeight(24);
+
+    // Real-time search/filter input above the driver database tree
+    if (auto *tabDrv = qobject_cast<LclPanel *>(f->obj("tabDriver"))) {
+        edFilter = new QLineEdit(tabDrv);
+        edFilter->setObjectName(QStringLiteral("edDriverFilter"));
+        edFilter->setPlaceholderText(QStringLiteral("Search drivers by brand or model…"));
+        edFilter->setClearButtonEnabled(true);
+        auto *fi = new LclInfo;
+        fi->design = QRect(5, 28, 279, 26);
+        fi->align = QStringLiteral("alTop");
+        fi->bsLeft = fi->bsRight = fi->bsTop = 5;
+        edFilter->setProperty("lclInfo", QVariant::fromValue<void *>(fi));
+        connect(edFilter, &QLineEdit::textChanged, this, [this](const QString &q) {
+            db().fillTree(tree, q);
+        });
+        tabDrv->relayout();
+    }
+
+    // Modernize Box Type EBP labels & segmented indicator layout without overlapping BoxPic
+    if (auto *p8 = qobject_cast<LclPanel *>(f->obj("Panel8"))) {
+        p8->caption = QStringLiteral("Efficiency Bandwidth (EBP)");
+        p8->captionColor = QColor(87, 96, 106);
+        p8->fill = Qt::transparent;
+        p8->setFrameStyle(QFrame::NoFrame);
+        if (LclInfo *i = lclInfo(p8)) i->design = QRect(12, 82, 186, 16);
+    }
+    if (auto *pnlE = qobject_cast<LclPanel *>(f->obj("pnlEBP"))) {
+        pnlE->fill = Qt::transparent;
+        pnlE->setFrameStyle(QFrame::NoFrame);
+        if (LclInfo *i = lclInfo(pnlE)) i->design = QRect(12, 122, 176, 28);
+    }
+    if (auto *l7 = w<QLabel>("Label7")) {
+        l7->setText(QStringLiteral("Vented / BP6th"));
+        l7->setStyleSheet(QStringLiteral("color: #116329; font-size: 10px; font-weight: 600;"));
+        if (LclInfo *i = lclInfo(l7)) i->design = QRect(104, 104, 86, 16);
+    }
+    if (auto *l8 = w<QLabel>("Label8")) {
+        l8->setText(QStringLiteral("Closed / BP4th"));
+        l8->setStyleSheet(QStringLiteral("color: #0969da; font-size: 10px; font-weight: 600;"));
+        if (LclInfo *i = lclInfo(l8)) i->design = QRect(12, 104, 86, 16);
+    }
+    if (auto *lebp = w<QLabel>("lblEBP")) {
+        lebp->setStyleSheet(QStringLiteral("color: #1f2328; font-weight: 600;"));
+        lebp->setFont(wisd::ui::tabularFont(lebp->font()));
+        if (LclInfo *i = lclInfo(lebp)) i->design = QRect(12, 154, 176, 18);
+    }
+    if (auto *p7 = qobject_cast<LclPanel *>(f->obj("Panel7"))) {
+        p7->setFrameStyle(QFrame::NoFrame);
+        p7->fill = QColor(255, 255, 255);
+        if (LclInfo *i = lclInfo(p7)) i->design = QRect(212, 44, 120, 128);
+    }
+    if (auto *p5 = qobject_cast<LclPanel *>(f->obj("Panel5"))) {
+        p5->setFrameStyle(QFrame::NoFrame);
+        p5->fill = QColor(255, 255, 255);
+        if (LclInfo *i = lclInfo(p5)) i->design = QRect(212, 86, 120, 118);
+    }
+    wisd::ui::markPrimaryButton(btnNext(), true);
     // BoxPic / PlacePic: AutoSize = True but Align = alClient with Stretch, so they keep the panel's
     // client size; the layout engine would otherwise grow the QLabel to the bitmap's size.
     for (const char *n : {"BoxPic", "PlacePic"})
@@ -205,6 +276,7 @@ Wizard::Wizard() : f(new LclForm("TfrmNewProject", nullptr, this)), win(f->root(
         auto *btnImg = new LclToolButton(pnl);
         btnImg->setObjectName(QStringLiteral("btnWizardFromImage"));
         btnImg->setText(QStringLiteral("From Image"));
+        btnImg->setToolButtonStyle(Qt::ToolButtonTextOnly);
         btnImg->setToolTip(QStringLiteral("Import TS parameters from a screenshot or image file"));
         auto *info = new LclInfo;
         info->design = QRect(5, 5, 112, 25);
@@ -245,6 +317,7 @@ bool Wizard::eventFilter(QObject *o, QEvent *e) {
 
 // 0x44f940 FormShow
 void Wizard::formShow() {
+    if (edFilter) edFilter->clear();
     db().fillTree(tree);                  // 0x452420(DB, treeDrivers.Items)
     pc->setCurrentIndex(0);
     drv.reset();                          // FreeAndNil(+0x570)
@@ -254,8 +327,9 @@ void Wizard::formShow() {
     units.updateUnitLabels();
     btnNext()->setEnabled(false);
     w<QLabel>("lblDriver")->setText("N/A");
-    status->fill = lclColor("clForm");
-    status->caption.clear();
+    status->fill = QColor(240, 243, 246);
+    status->captionColor = QColor(87, 96, 106);
+    status->caption = QStringLiteral("Select a driver from the database");
     status->update();
     w<QLineEdit>("edProjectName")->setText(QString());
     w<QPlainTextEdit>("edDescription")->setPlainText(QString());
@@ -267,8 +341,9 @@ void Wizard::driverChanged(QTreeWidgetItem *it) {
     int i = it ? it->data(0, Qt::UserRole).toInt() : -1;
     if (i < 0) {   // no node or no Data (a brand node)
         w<QLabel>("lblDriver")->setText("N/A");
-        status->fill = lclColor("clForm");
-        status->caption.clear();
+        status->fill = QColor(240, 243, 246);
+        status->captionColor = QColor(87, 96, 106);
+        status->caption = QStringLiteral("Select a driver from the database");
         status->update();
         btnNext()->setEnabled(false);
         drv.reset();
@@ -292,11 +367,13 @@ void Wizard::driverLoaded() {
     d.cAir = soundSpeed(d.rhoAir, air.pressure);                    // 0x452b30
     d.setupCircuit();                     // 0x45e090
     if (d.checkIntegrity()) {             // 0x45d5c0
-        status->fill = QColor(0, 255, 0);   // $00FF00
-        status->caption = "Driver data integrity checks ok";
+        status->fill = QColor(218, 251, 225);
+        status->captionColor = QColor(17, 99, 41);
+        status->caption = QStringLiteral("✓ Driver data integrity checks OK");
     } else {
-        status->fill = QColor(255, 0, 0);   // $0000FF
-        status->caption = "Driver data fails integrity check";
+        status->fill = QColor(255, 235, 233);
+        status->captionColor = QColor(207, 34, 46);
+        status->caption = QStringLiteral("⚠ Driver data fails integrity check (details)");
     }
     status->update();
     calcEBP();
@@ -318,38 +395,62 @@ void Wizard::calcEBP() {
     ebp = d[Fs] / qes;
 }
 
-// 0x44fda0 pbEBPPaint: caption "EBP = x.x" and a gauge filled from the bottom (110 = full)
+// Segmented horizontal Closed <- EBP -> Vented indicator with live marker needle
 void Wizard::paintEBP(QPainter &p) {
     if (!(0.0 < ebp)) return;
     double v = ebp;
     auto *lbl = w<QLabel>("lblEBP");
-    lbl->setText("EBP = " + QString::number(v, 'f', 1));   // FloatToStrF(ffFixed, 5, 1)
+    lbl->setText(QStringLiteral("EBP = %1 Hz").arg(v, 0, 'f', 1));
     if (110.0 < v) v = 110.0;
     auto *pb = w<QWidget>("pbEBP");
+    const int W = pb->width();
     const int H = pb->height();
-    const double step = 110.0 / H, g = 255.0 / H;
-    for (int i = 1; i <= H; ++i) {
-        QColor c = Qt::black;
-        if (!(v / step < double(H - i))) {
-            int green = int(std::nearbyint(double(H - i) * g));
-            c = QColor(0, green, 0xaf);   // TColor $AF0000 + green*$100 (BGR)
-        }
-        p.setPen(c);
-        p.drawLine(1, i, pb->width(), i);   // MoveTo(1, i); LineTo(Width, i)
-    }
+    if (W < 20 || H < 10) return;
+
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing, true);
+    QRectF bar(2.0, H * 0.5 - 5.0, W - 4.0, 10.0);
+    double splitX = bar.left() + bar.width() * 0.5;
+
+    // Left half: Closed / BP4th (soft blue), Right half: Vented / BP6th (soft green)
+    QPainterPath leftClip, rightClip;
+    leftClip.addRoundedRect(bar, 5.0, 5.0);
+    p.setClipRect(QRectF(bar.left(), bar.top(), splitX - bar.left(), bar.height()));
+    p.fillPath(leftClip, QColor(219, 234, 254));
+    p.setClipRect(QRectF(splitX, bar.top(), bar.right() - splitX, bar.height()));
+    p.fillPath(leftClip, QColor(218, 251, 225));
+    p.setClipping(false);
+
+    p.setPen(QPen(QColor(208, 215, 222), 1.0));
+    p.setBrush(Qt::NoBrush);
+    p.drawRoundedRect(bar, 5.0, 5.0);
+
+    // Threshold tick at EBP = 55
+    p.setPen(QPen(QColor(140, 149, 159), 1.2));
+    p.drawLine(QPointF(splitX, bar.top() - 2.0), QPointF(splitX, bar.bottom() + 2.0));
+
+    // Active position marker
+    double mx = bar.left() + (v / 110.0) * bar.width();
+    QColor dotCol = (ebp >= 55.0) ? QColor(17, 99, 41) : QColor(9, 105, 218);
+    p.setPen(QPen(Qt::white, 1.5));
+    p.setBrush(dotCol);
+    p.drawEllipse(QPointF(mx, bar.center().y()), 6.0, 6.0);
+    p.restore();
 }
 
-// 0x4502d0 (sBoxTypeChange, tabBoxTypeShow): BoxPic := resource BMP1..BMP6
+// 0x4502d0 (sBoxTypeChange, tabBoxTypeShow): crisp vector enclosure diagram
 void Wizard::boxPicture() {
     int i = w<QComboBox>("sBoxType")->currentIndex();
     if (i < 0 || i > 5) return;
-    w<QLabel>("BoxPic")->setPixmap(QPixmap(QString(":/images/BMP%1.png").arg(i + 1)));
+    auto *pic = w<QLabel>("BoxPic");
+    pic->setPixmap(wisd::ui::boxSchematic(i, pic->size()));
 }
 
 // 0x44f740 rbNormalClick / 0x44f840 rbIsoBarikClick
 void Wizard::placement(bool iso) {
     w<QLabel>("lblIsoPairs")->setVisible(iso);
-    w<QLabel>("PlacePic")->setPixmap(QPixmap(iso ? ":/images/PLACEISO.png" : ":/images/PLACENOR.png"));
+    auto *pic = w<QLabel>("PlacePic");
+    pic->setPixmap(wisd::ui::placementSchematic(iso, pic->size()));
     auto *cb = w<QComboBox>("cbDriverNum");
     cb->clear();
     for (int n = 1; n <= 100; ++n) cb->addItem(QString::number(n));

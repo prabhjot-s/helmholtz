@@ -1,4 +1,5 @@
 #include "lcl.h"
+#include "ui/theme.h"
 #include <QAbstractButton>
 #include <QActionGroup>
 #include <QApplication>
@@ -607,7 +608,7 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
         t->setStyleSheet("QTabWidget::tab-bar { alignment: left; }");
         w = t;
     } else if (cls == "TLabel") {
-        auto *l = new QLabel(n->s("Caption"), parent);
+        auto *l = new QLabel(wisd::ui::prettyUnit(n->s("Caption")), parent);
         QString al = n->s("Alignment", "taLeftJustify");
         Qt::Alignment a = al == "taRightJustify" ? Qt::AlignRight : al == "taCenter" ? Qt::AlignHCenter : Qt::AlignLeft;
         QString lay = n->s("Layout", "tlTop");
@@ -628,6 +629,7 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
             QColor c = lclColor(n->s("Color"));
             if (c.isValid() && n->s("Color") != "clWindow") { QPalette p = e->palette(); p.setColor(QPalette::Base, c); e->setPalette(p); }
         }
+        e->setFont(wisd::ui::tabularFont(e->font()));
         e->setAttribute(Qt::WA_MacShowFocusRect, false);
         w = e;
     } else if (cls == "TMemo") {
@@ -659,8 +661,12 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
     } else if (cls == "TButton" || cls == "TBitBtn") {
         auto *b = new QPushButton(n->s("Caption"), parent);
         if (n->has("Glyph.Data")) {
-            QPixmap g = glyph(n->s("Glyph.Data"));
-            if (!g.isNull()) b->setIcon(QIcon(g));
+            QIcon vec = wisd::ui::legacyGlyphIcon(n->s("Glyph.Data"));
+            if (!vec.isNull()) b->setIcon(vec);
+            else {
+                QPixmap g = glyph(n->s("Glyph.Data"));
+                if (!g.isNull()) b->setIcon(QIcon(g));
+            }
         }
         if (n->b("Default", false)) b->setDefault(true);
         w = b;
@@ -668,8 +674,12 @@ QWidget *LclForm::build(LfmNode *n, QWidget *parent) {
         auto *b = new LclToolButton(parent);
         b->setText(n->s("Caption"));
         if (n->has("Glyph.Data")) {
-            QPixmap g = glyph(n->s("Glyph.Data"));
-            if (!g.isNull()) b->setIcon(QIcon(g));
+            QIcon vec = wisd::ui::legacyGlyphIcon(n->s("Glyph.Data"));
+            if (!vec.isNull()) b->setIcon(vec);
+            else {
+                QPixmap g = glyph(n->s("Glyph.Data"));
+                if (!g.isNull()) b->setIcon(QIcon(g));
+            }
         }
         b->setToolButtonStyle(b->icon().isNull() ? Qt::ToolButtonTextOnly
                               : b->text().isEmpty() ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon);
@@ -773,13 +783,18 @@ void LclForm::finish(LfmNode *n) {
                     QAction *a = action(c->s("Action"));
                     if (a) {
                         int ii = a->property("imageIndex").toInt();
-                        if (ii >= 0 && ii < imgs.size()) a->setIcon(QIcon(imgs[ii]));
+                        QIcon vec = wisd::ui::toolbarIconByIndex(ii);
+                        if (!vec.isNull()) a->setIcon(vec);
+                        else if (ii >= 0 && ii < imgs.size()) a->setIcon(QIcon(imgs[ii]));
                         b->setDefaultAction(a);
                     }
                 } else {
                     int ii = c->i("ImageIndex", -1);
-                    if (ii >= 0 && ii < imgs.size()) b->setIcon(QIcon(imgs[ii]));
+                    QIcon vec = wisd::ui::toolbarIconByIndex(ii);
+                    if (!vec.isNull()) b->setIcon(vec);
+                    else if (ii >= 0 && ii < imgs.size()) b->setIcon(QIcon(imgs[ii]));
                 }
+                b->setIconSize(QSize(22, 22));
                 bool cap = b->property("lclShowCaption").toBool() && c->parent && c->parent->b("ShowCaptions", false);
                 b->setToolButtonStyle(cap ? Qt::ToolButtonTextBesideIcon : Qt::ToolButtonIconOnly);
                 if (c->has("DropdownMenu")) {
@@ -876,11 +891,26 @@ void LclToolButton::paintEvent(QPaintEvent *) {
     const bool hover = on && underMouse();
     const bool down = isDown();
     const bool checked = isChecked();
+    const bool primary = property("primary").toBool();
     QRectF r = QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5);
     QColor accent = pal.color(QPalette::Active, QPalette::Highlight);   // keep the selection readable in inactive windows
 
     QColor face, edge;
-    if (checked) {
+    if (primary) {
+        if (!on) {
+            face = QColor(180, 213, 255);
+            edge = QColor(165, 203, 255);
+        } else if (down) {
+            face = QColor(0, 98, 204);
+            edge = QColor(0, 88, 186);
+        } else if (hover) {
+            face = QColor(10, 132, 255);
+            edge = QColor(0, 102, 220);
+        } else {
+            face = QColor(0, 122, 255);
+            edge = QColor(0, 102, 220);
+        }
+    } else if (checked) {
         face = accent;
         face.setAlpha(dark ? 90 : 46);
         edge = accent;
@@ -889,14 +919,16 @@ void LclToolButton::paintEvent(QPaintEvent *) {
         face = dark ? QColor(255, 255, 255, 26) : QColor(255, 255, 255);
         edge = dark ? QColor(255, 255, 255, 40) : QColor(0, 0, 0, 38);
     }
-    if (down) face = dark ? QColor(255, 255, 255, 60) : QColor(0, 0, 0, 30);
-    else if (hover && !checked) face = flat ? (dark ? QColor(255, 255, 255, 30) : QColor(0, 0, 0, 16))
-                                            : (dark ? QColor(255, 255, 255, 40) : QColor(246, 246, 246));
+    if (!primary) {
+        if (down) face = dark ? QColor(255, 255, 255, 60) : QColor(0, 0, 0, 30);
+        else if (hover && !checked) face = flat ? (dark ? QColor(255, 255, 255, 30) : QColor(0, 0, 0, 16))
+                                                : (dark ? QColor(255, 255, 255, 40) : QColor(246, 246, 246));
+    }
     if (face.isValid() || edge.isValid()) {
         p.setPen(edge.isValid() ? QPen(edge, 1) : Qt::NoPen);
         p.setBrush(face.isValid() ? face : Qt::transparent);
         p.drawRoundedRect(r, 5, 5);
-        if (!flat && !checked && !down && !dark) {   // soft drop shadow line like NSButton
+        if (!primary && !flat && !checked && !down && !dark) {   // soft drop shadow line like NSButton
             p.setPen(QColor(0, 0, 0, 22));
             p.drawLine(QPointF(r.left() + 4, r.bottom() + 0.8), QPointF(r.right() - 4, r.bottom() + 0.8));
         }
@@ -931,7 +963,9 @@ void LclToolButton::paintEvent(QPaintEvent *) {
     QString t = toolButtonStyle() == Qt::ToolButtonIconOnly ? QString() : text();
     t.remove('&');
     QFontMetrics fm(font());
-    QColor tc = checked ? (dark ? QColor(255, 255, 255) : accent.darker(150)) : pal.color(on ? QPalette::Active : QPalette::Disabled, QPalette::ButtonText);
+    QColor tc = primary ? (on ? QColor(255, 255, 255) : QColor(244, 248, 255))
+              : checked ? (dark ? QColor(255, 255, 255) : accent.darker(150))
+                        : pal.color(on ? QPalette::Active : QPalette::Disabled, QPalette::ButtonText);
     const qreal dpr = pm.isNull() ? 1 : pm.devicePixelRatio();
     QSize ps = pm.isNull() ? QSize() : (QSizeF(pm.size()) / dpr).toSize();
     int gap = (!pm.isNull() && !t.isEmpty()) ? 4 : 0;

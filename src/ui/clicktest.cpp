@@ -9,6 +9,7 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCheckBox>
+#include <QColorDialog>
 #include <QComboBox>
 #include <QDir>
 #include <QFile>
@@ -201,9 +202,22 @@ QWidget *clickthrough() {
         if (!r->type("ReVolume", "80")) return false;
         auto *unit = r->find<QLabel>("lblReVolume");
         QString u = unit ? unit->text() : QString();
-        double want = u.startsWith("ft") ? 80 * 0.028316846592 : u == "l" ? 0.080 : u.startsWith("m") ? 80 : u.startsWith("in") ? 80 * 1.6387064e-5 : -1;
+        double want = u.startsWith("ft") ? 80 * 0.028316846592 : (u == "l" || u == "L") ? 0.080 : u.startsWith("m") ? 80 : u.startsWith("in") ? 80 * 1.6387064e-5 : -1;
         r->check(qAbs(p->p.box.Vr - want) < 1e-6 * qMax(1.0, want), QString("typing 80 %1 gives Vr = %2 m3").arg(u).arg(p->p.box.Vr));
         r->check(p->p.modified, "project marked modified");
+        if (auto *alt = r->find<QLineEdit>("ReVolumeAlt")) {
+            auto *altLbl = r->find<QLabel>("lblReVolumeAlt");
+            QString au = altLbl ? altLbl->text() : QString();
+            bool altOk = (u == "L") ? (au == QStringLiteral("ft\u00B3") && qAbs(alt->text().toDouble() - 2.825) < 0.02)
+                                    : (au == QStringLiteral("L") && qAbs(alt->text().toDouble() - 80.0) < 0.2);
+            r->check(altOk, QString("companion volume synced live (%1 %2)").arg(alt->text(), au));
+            r->type("ReVolumeAlt", "3.5");
+            double wantAlt = (au == QStringLiteral("L")) ? 0.0035 : (3.5 / 35.3147);
+            auto *prim = r->find<QLineEdit>("ReVolume");
+            r->check(qAbs(p->p.box.Vr - wantAlt) < 1e-4 && prim && !prim->text().startsWith("80"),
+                     QString("editing companion updates Vr=%1 m3 and primary=%2").arg(p->p.box.Vr).arg(prim ? prim->text() : QString()));
+            r->type("ReVolume", "80");
+        }
         return true;
     });
     r->add("vents tab", [=] { return r->click("btnVents"); });
@@ -267,6 +281,38 @@ QWidget *clickthrough() {
         if (a) a->trigger();
         r->check(Projects::get().all().size() == 2, "copy added");
         if (Projects::get().all().size() == 2) r->check(Projects::get().all()[1]->name() == "Copy of Click test", "copy is named " + Projects::get().all()[1]->name());
+        return true;
+    });
+    // curve color selection by clicking the inline color dot
+    r->add("pick project color", [=] {
+        auto *lb = r->find<QListWidget>("lbProjects");
+        if (!lb || lb->count() < 2) return false;
+        QListWidgetItem *it = lb->item(1);
+        QStyleOptionViewItem opt;
+        opt.initFrom(lb);
+        opt.rect = lb->visualItemRect(it);
+        opt.features |= QStyleOptionViewItem::HasCheckIndicator;
+        opt.checkState = it->checkState();
+        QRect tr = lb->style()->subElementRect(QStyle::SE_ItemViewItemText, &opt, lb);
+        QPoint dotPt(tr.left() + 8, tr.center().y());
+        QTimer::singleShot(0, qApp, [lb, dotPt] {
+            QTest::mouseClick(lb->viewport(), Qt::LeftButton, {}, dotPt);
+        });
+        return true;
+    });
+    r->add("color dialog", [=] {
+        auto *cd = qobject_cast<QColorDialog *>(QApplication::activeModalWidget());
+        if (!cd) return false;
+        cd->setCurrentColor(QColor(220, 40, 40));
+        QTimer::singleShot(0, cd, [cd] { QMetaObject::invokeMethod(cd, "accept", Qt::QueuedConnection); });
+        return true;
+    });
+    r->add("color updated", [=] {
+        if (QApplication::activeModalWidget()) return false;
+        auto &all = Projects::get().all();
+        bool ok = all.size() == 2 && all[1]->color() == QColor(220, 40, 40);
+        r->check(ok, QString("clicking dot updates project color (%1)").arg(all.size() == 2 ? all[1]->color().name() : QString()));
+        r->check(r->curvePixels() > 200, QString("curve redrawn in new color (%1 px)").arg(r->curvePixels()));
         return true;
     });
     // filters

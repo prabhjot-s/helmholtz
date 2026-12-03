@@ -8,6 +8,7 @@
 
 #include <QFontMetrics>
 #include <QPainter>
+#include <QPainterPath>
 #include <cmath>
 
 namespace wisd {
@@ -20,7 +21,7 @@ inline int fceil(double x) { return (int)std::ceil(x); }                  // 0x4
 inline double lg(double x) { return std::log10(x); }                      // 0x4bd920
 inline double pw(double b, double e) { return std::pow(b, e); }           // 0x4bd940
 
-const int kGridMul[5] = {0, 1, 2, 5, 10};      // 0x599eac (index 1..4)
+const int kGridMul[6] = {0, 1, 2, 3, 5, 10};   // clean 1/2/3/5/10 grid intervals (3 dB, 5 mm, 5 Ω)
 const int kLabelMul[3] = {1, 2, 5};            // 0x599f00
 // 0x599ec0: SI prefixes indexed by trunc(decade/3 + 6)
 const char *const kPrefix[13] = {"a", "f", "p", "n", "u", "m", "", "k", "M", "G", "T", "P", "E"};
@@ -144,7 +145,7 @@ void PlotView::setupAxes() // 0x46cd50
         break;
     }
     case 6:
-        yMax_ = l.ImpedanceEnd; yMin_ = l.ImpedanceStart; unit_ = QStringLiteral("ohm"); scale_ = 1.0; break;
+        yMax_ = l.ImpedanceEnd; yMin_ = l.ImpedanceStart; unit_ = QStringLiteral("Ω"); scale_ = 1.0; break;
     case 7:
         yMax_ = l.MaxPowerEnd; yMin_ = l.MaxPowerStart; scale_ = 1.0; unit_ = QStringLiteral("W"); break;
     case 8:
@@ -257,7 +258,8 @@ void PlotView::paint(QPainter &p, int width, int height) // pboxPlotPaint 0x462b
         if (L_ <= curX_ && curX_ < R_) p.drawLine(curX_, T_, curX_, B_ - 1);
     }
     for (const auto &s : series_)
-        if (s.visible) drawSeries(p, s); // pen width 2 for the active project, else 1
+        if (s.visible) drawSeries(p, s); // pen width 2.2 for the active project, else 1.6
+    drawLegendAndUnits(p);
     if (cursorShown_ && L_ <= curX_ && curX_ < R_ && T_ <= curY_ && curY_ < B_) {
         QColor bg = fromTColor(settings_.PlotColors.Background);
         QColor curCol = (bg.lightness() > 128) ? QColor(20, 20, 20) : QColor(240, 240, 240);
@@ -270,12 +272,32 @@ void PlotView::paint(QPainter &p, int width, int height) // pboxPlotPaint 0x462b
     p.restore();
 }
 
+double PlotView::yGridStep() const
+{
+    double dy = (yMax_ - yMin_) / (double)qMax(1, B_ - T_);
+    double minStep = std::max(double(fontH_) * 2.5, 28.0) * dy;
+    if (!(0.0 < minStep) || !std::isfinite(minStep)) return 1.0;
+    double e = (double)ffloor(lg(minStep));
+    double step = 1.0;
+    int k = 0;
+    do {
+        ++k;
+        step = pw(10.0, e) * (double)kGridMul[k];
+    } while (!(minStep <= step) && k < 5);
+    return step;
+}
+
 void PlotView::drawGrid(QPainter &p) // 0x46c7e0
 {
     if (!(0 < R_ && 0 < B_)) return;
     const Colors &col = settings_.PlotColors;
-    p.fillRect(QRect(0, 0, W_, H_), fromTColor(col.Background)); // Brush=Background; FillRect(ClientRect)
-    p.setPen(QPen(fromTColor(col.LineOther), 1));                // Pen.Width=1, Pen.Color=LineOther
+    QColor bg = fromTColor(col.Background);
+    p.fillRect(QRect(0, 0, W_, H_), bg);
+
+    QColor baseGrid = fromTColor(col.LineOther);
+    // Subtle low-opacity gridlines so curves and reference lines stand out cleanly
+    QColor minorGrid(baseGrid.red(), baseGrid.green(), baseGrid.blue(), 46);
+    QColor majorGrid(baseGrid.red(), baseGrid.green(), baseGrid.blue(), 72);
 
     // Vertical (frequency) lines: 1..9 x decade from FreqStart up to (not incl.) FreqEnd.
     double decade = pw(10.0, (double)rnd(lg(fStart_)));
@@ -283,25 +305,21 @@ void PlotView::drawGrid(QPainter &p) // 0x46c7e0
     double f = (double)i * decade;
     while (f < fEnd_) {
         int x = xOfFrequency(f);
-        p.drawLine(x, T_, x, (B_ - 1) - 1); // MoveTo(x,T) LineTo(x,B-1)
+        bool major = (i == 1 || i == 2 || i == 5);
+        p.setPen(QPen(major ? majorGrid : minorGrid, 1));
+        p.drawLine(x, T_, x, (B_ - 1) - 1);
         ++i;
         if (9 < i) { i = 1; decade = decade * 10.0; }
         f = (double)i * decade;
     }
 
-    // Horizontal lines: step = 1/2/5/10 x 10^n, the first >= one font height.
+    // Horizontal lines: smart clean intervals (e.g. 3 dB, 5 dB, 5 mm, 5 Ω)
     double dy = (yMax_ - yMin_) / (double)(B_ - T_);
-    double minStep = (double)fontH_ * dy;
-    double e = (double)ffloor(lg(minStep));
-    double step = 0;
-    int k = 0;
-    do {
-        ++k;
-        step = pw(10.0, e) * (double)kGridMul[k];
-    } while (!(minStep <= step) && k < 4);
+    double step = yGridStep();
+    p.setPen(QPen(majorGrid, 1));
     for (double v = (double)rnd(yMax_ / step) * step; yMin_ < v; v = v - step) {
         int y = (int)(T_ + rnd((yMax_ - v) / dy));
-        p.drawLine(L_, y, (R_ - 1) - 1, y); // MoveTo(L,y) LineTo(R-1,y)
+        p.drawLine(L_, y, (R_ - 1) - 1, y);
     }
 
     drawRefLines(p);
@@ -312,12 +330,11 @@ void PlotView::drawRefLines(QPainter &p) // 0x46cad0
 {
     const Colors &col = settings_.PlotColors;
     double dy = (yMax_ - yMin_) / (double)(B_ - T_);
-    // ASSUMED: GDI cosmetic PS_DOT pattern = 3 on / 3 off (Windows NT style).
-    QPen dot(fromTColor(col.Line0dB), 1);
-    dot.setDashPattern({3, 3});
+    QPen dot(fromTColor(col.Line0dB), 1.25);
+    dot.setDashPattern({4, 3});
     if (0.0 < yMax_ && yMin_ < 0.0 && (type_ == 1 || type_ == 4 || type_ == 0x11 || type_ == 0x12)) {
         int y = (int)(T_ + rnd((yMax_ - 0.0) / dy));
-        p.setPen(dot);                                  // Pen.Color=Line0dB; Style=psDot
+        p.setPen(dot);
         p.drawLine(L_, y, (R_ - 1) - 1, y);
     }
     if (-3.0 < yMax_ && yMin_ < -3.0 && (type_ == 1 || type_ == 0x11)) {
@@ -328,7 +345,7 @@ void PlotView::drawRefLines(QPainter &p) // 0x46cad0
     }
     if ((type_ == 5 || type_ == 0xf) && xmaxLine_ < yMax_ && yMin_ < xmaxLine_) {
         int y = (int)(T_ + rnd((yMax_ - xmaxLine_) / dy));
-        p.setPen(QPen(fromTColor(col.LineXmax), 1));   // solid, colour stays until 0x46c110
+        p.setPen(QPen(fromTColor(col.LineXmax), 1.5));
         p.drawLine(L_, y, (R_ - 1) - 1, y);
     }
 }
@@ -336,6 +353,15 @@ void PlotView::drawRefLines(QPainter &p) // 0x46cad0
 void PlotView::drawLabels(QPainter &p) // 0x46c1b0
 {
     if (flags_ & 4) { // frequency labels 1-2-5 per decade, with SI prefix
+        // Reserve space for the bottom-right "Hz" unit label so tick labels never overlap it
+        QString hz = QStringLiteral("Hz");
+        QFont uf = font_;
+        uf.setBold(true);
+        QFontMetrics ufm(uf);
+        int hzw = ufm.horizontalAdvance(hz);
+        bool showHz = (R_ - hzw - 4 > L_ + 40);
+        int hzLeft = R_ - hzw - 4;
+
         int dFirst = ffloor(lg(fStart_));
         int dLast = (int)chop(lg(fEnd_));
         for (int d = dFirst; d <= dLast; ++d) {
@@ -351,21 +377,21 @@ void PlotView::drawLabels(QPainter &p) // 0x46c1b0
                 int half = (int)((unsigned)fontH_ >> 1);
                 if (x < half + L_) x = half + L_;
                 if (R_ - half < x + tw) x = (R_ - half) - tw;
+                if (showHz && x + tw > hzLeft - 6) continue;
                 textOut(p, x, B_, text);
             }
+        }
+        if (showHz) {
+            p.setFont(uf);
+            p.setPen(QColor(100, 110, 125));
+            p.drawText(QPoint(hzLeft, B_ + ufm.ascent()), hz);
+            p.setFont(font_);
         }
     }
     if (flags_ & 4) { // value labels at the horizontal grid lines (needs flag 8 too)
         int yLimit = B_ - fontH_;
         double dy = (yMax_ - yMin_) / (double)(B_ - T_);
-        double minStep = (double)fontH_ * dy;
-        double e = (double)ffloor(lg(minStep));
-        double step = 0;
-        int k = 0;
-        do {
-            ++k;
-            step = pw(10.0, e) * (double)kGridMul[k];
-        } while (!(minStep <= step) && k < 4);
+        double step = yGridStep();
         for (double v = (double)rnd(yMax_ / step) * step; yMin_ < v; v = v - step) {
             int y = (int)(T_ + rnd((yMax_ - v) / dy));
             if (T_ + fontH_ < y && y < yLimit && (flags_ & 8))
@@ -377,34 +403,109 @@ void PlotView::drawLabels(QPainter &p) // 0x46c1b0
 void PlotView::drawFrame(QPainter &p) // 0x46c110
 {
     if (!(0 < R_ && 0 < B_)) return;
-    p.setPen(QPen(fromTColor(settings_.PlotColors.LineOther), 1));
-    p.setBrush(Qt::NoBrush);                     // Brush.Style := bsClear
-    p.drawRect(L_, T_, (R_ - L_) - 1, (B_ - T_) - 1); // Rectangle(L,T,R,B)
+    QColor frameCol = fromTColor(settings_.PlotColors.LineOther);
+    p.setPen(QPen(frameCol, 1));
+    p.setBrush(Qt::NoBrush);
+    p.drawRect(L_, T_, (R_ - L_) - 1, (B_ - T_) - 1);
 }
 
 void PlotView::drawSeries(QPainter &p, const PlotSeries &s) // 0x46bb40
 {
-    QPen pen(fromTColor(s.color), s.active ? 2 : 1);
-    pen.setCapStyle(Qt::RoundCap);   // GDI geometric pens: round caps/joins
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing, true);
+    QPen pen(fromTColor(s.color), s.active ? 2.2 : 1.6);
+    pen.setCapStyle(Qt::RoundCap);
     pen.setJoinStyle(Qt::RoundJoin);
     p.setPen(pen);
+    p.setBrush(Qt::NoBrush);
+    p.setClipRect(QRect(L_, T_, qMax(0, R_ - L_), qMax(0, B_ - T_)));
+
     const bool phase = (type_ == 4 || type_ == 0xe || type_ == 0x12);
     double prev = 0.0;
-    bool first = true;
-    int cx = 0, cy = 0; // GDI current position
+    bool havePrev = false;
+    QPainterPath path;
+    bool segStarted = false;
     for (int x = L_; x <= R_; ++x) {
         double f = frequencyOfX(x);
         double v = seriesValue(s, f);
-        int y = (int)(T_ + rnd((double)(B_ - T_) * ((yMax_ - v) / (yMax_ - yMin_))));
-        if (first) { cx = x; cy = y; first = false; }
-        if (B_ < y) { cx = x; cy = B_ - 1; }
-        else if (y < T_) { cx = x; cy = T_; }
-        else {
-            if (phase && 90.0 <= std::fabs(prev - v)) { cx = x; cy = y; } // wrap: MoveTo
-            else { p.drawLine(cx, cy, x, y); cx = x; cy = y; }            // LineTo
-            prev = v;
+        double yd = T_ + (double)(B_ - T_) * ((yMax_ - v) / (yMax_ - yMin_));
+        if (!std::isfinite(yd)) { segStarted = false; continue; }
+        if (yd > B_ - 1) yd = B_ - 1;
+        if (yd < T_) yd = T_;
+        if (phase && havePrev && 90.0 <= std::fabs(prev - v)) {
+            segStarted = false;
+        }
+        if (!segStarted) {
+            path.moveTo(x, yd);
+            segStarted = true;
+        } else {
+            path.lineTo(x, yd);
+        }
+        prev = v;
+        havePrev = true;
+    }
+    p.drawPath(path);
+    p.restore();
+}
+
+void PlotView::drawLegendAndUnits(QPainter &p)
+{
+    if (R_ - L_ < 120 || B_ - T_ < 60) return;
+    QColor bg = fromTColor(settings_.PlotColors.Background);
+    bool dark = bg.lightness() < 128;
+    QColor pillBg = dark ? QColor(24, 28, 34, 210) : QColor(255, 255, 255, 224);
+    QColor pillBorder = dark ? QColor(255, 255, 255, 55) : QColor(208, 215, 222, 220);
+    QColor pillText = dark ? QColor(235, 240, 245) : QColor(31, 35, 40);
+
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing, true);
+    QFont lf = font_;
+    lf.setPixelSize(11);
+    p.setFont(lf);
+    QFontMetrics fm(lf);
+
+    // Top-left Y-axis unit pill
+    if (!unit_.isEmpty()) {
+        int uw = fm.horizontalAdvance(unit_) + 14;
+        int uh = fm.height() + 6;
+        QRectF ur(L_ + 8, T_ + 8, uw, uh);
+        p.setPen(QPen(pillBorder, 1));
+        p.setBrush(pillBg);
+        p.drawRoundedRect(ur, 5, 5);
+        p.setPen(pillText);
+        p.drawText(ur, Qt::AlignCenter, unit_);
+    }
+
+    // Top-right compact legend for visible series with names
+    std::vector<const PlotSeries *> named;
+    for (const auto &s : series_)
+        if (s.visible && !s.name.isEmpty()) named.push_back(&s);
+    if (!named.empty()) {
+        int maxW = 0;
+        for (const auto *s : named) maxW = qMax(maxW, fm.horizontalAdvance(s->name));
+        int rowH = fm.height() + 3;
+        int boxW = qMin(R_ - L_ - 90, 26 + maxW + 10);
+        int boxH = int(named.size()) * rowH + 8;
+        if (boxW > 50 && boxH < B_ - T_ - 20) {
+            QRectF lr(R_ - boxW - 10, T_ + 8, boxW, boxH);
+            p.setPen(QPen(pillBorder, 1));
+            p.setBrush(pillBg);
+            p.drawRoundedRect(lr, 6, 6);
+
+            for (size_t i = 0; i < named.size(); ++i) {
+                double cy = lr.top() + 4 + (double(i) + 0.5) * rowH;
+                p.setPen(Qt::NoPen);
+                p.setBrush(fromTColor(named[i]->color));
+                p.drawEllipse(QPointF(lr.left() + 12, cy), 4.0, 4.0);
+
+                p.setPen(pillText);
+                QRectF tr(lr.left() + 22, lr.top() + 4 + double(i) * rowH, boxW - 28, rowH);
+                QString elided = fm.elidedText(named[i]->name, Qt::ElideRight, int(tr.width()));
+                p.drawText(tr, Qt::AlignVCenter | Qt::AlignLeft, elided);
+            }
         }
     }
+    p.restore();
 }
 
 // ---------------------------------------------------------------------------------------------

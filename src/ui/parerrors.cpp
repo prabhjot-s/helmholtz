@@ -2,6 +2,7 @@
 #include "../lcl.h"
 #include "../testhooks.h"
 #include "appenv.h"
+#include "theme.h"
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCloseEvent>
@@ -42,7 +43,10 @@ QWidget *show(const wisd::Driver &d) {
         w->setAttribute(Qt::WA_DeleteOnClose, false);
         w->installEventFilter(new CloseWatch(w));
         // 0x461880 btnOKClick: Close
-        if (auto *ok = form->w<QAbstractButton>("btnOK")) QObject::connect(ok, &QAbstractButton::clicked, w, &QWidget::close);
+        if (auto *ok = form->w<QAbstractButton>("btnOK")) {
+            wisd::ui::markPrimaryButton(ok, true);
+            QObject::connect(ok, &QAbstractButton::clicked, w, &QWidget::close);
+        }
         // btnHelpPE has no OnClick in the form: it does nothing.
         w->setProperty("lclForm", QVariant::fromValue<QObject *>(form));
         g_window = w;

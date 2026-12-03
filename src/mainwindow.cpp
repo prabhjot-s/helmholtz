@@ -6,6 +6,7 @@
 #include "ui/plotwindow.h"
 #include "ui/projectdoc.h"
 #include "ui/projectmanager.h"
+#include "ui/theme.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QCloseEvent>
@@ -50,32 +51,7 @@ static QString versionNumber() {
 }
 
 static QIcon makeImageImportIcon() {
-    QPixmap pm(64, 64);
-    pm.fill(Qt::transparent);
-    QPainter p(&pm);
-    p.setRenderHint(QPainter::Antialiasing);
-    // Document / photo frame
-    p.setPen(QPen(QColor(45, 58, 78), 3.5));
-    p.setBrush(QColor(248, 250, 252));
-    p.drawRoundedRect(QRectF(8, 10, 48, 44), 7, 7);
-    // Corner viewfinder brackets
-    p.setPen(QPen(QColor(22, 119, 255), 3.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p.drawPolyline(QPolygonF({{15, 23}, {15, 17}, {21, 17}}));
-    p.drawPolyline(QPolygonF({{43, 17}, {49, 17}, {49, 23}}));
-    p.drawPolyline(QPolygonF({{15, 41}, {15, 47}, {21, 47}}));
-    p.drawPolyline(QPolygonF({{43, 47}, {49, 47}, {49, 41}}));
-    // Speaker frequency curve inside the frame
-    QPainterPath wave;
-    wave.moveTo(16, 40);
-    wave.cubicTo(24, 40, 26, 26, 34, 26);
-    wave.lineTo(48, 26);
-    p.setPen(QPen(QColor(18, 160, 90), 3.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p.setBrush(Qt::NoBrush);
-    p.drawPath(wave);
-    p.end();
-    QIcon ic;
-    ic.addPixmap(pm);
-    return ic;
+    return wisd::ui::vectorIcon(wisd::ui::IconId::ImportImage, QColor(45, 55, 72), 22);
 }
 
 // 0x446d60 FormCreate
@@ -84,8 +60,32 @@ MainWindow::MainWindow() {
     QWidget *r = m_main->root();
     r->setParent(this);
     setWindowTitle(QStringLiteral("Helmholtz"));
-    resize(r->size());
+    resize(1120, 760);
     setAcceptDrops(true);   // AllowDropFiles
+
+    // Widen the Projects sidebar so full driver/project names don't clip, and keep it resizable
+    if (auto *pmPanel = m_main->w<QWidget>("pnlProjectManagerFrame")) {
+        pmPanel->setMinimumWidth(195);
+        pmPanel->resize(235, pmPanel->height());
+        if (LclInfo *i = lclInfo(pmPanel)) i->design.setWidth(235);
+    }
+    // Style the top-right cursor readout badge with tabular numerals and subtle pill backing
+    if (auto *p2 = m_main->w<LclPanel>("Panel2")) {
+        p2->fill = QColor(240, 243, 247);
+        p2->setFrameStyle(QFrame::StyledPanel | QFrame::Plain);
+        if (LclInfo *i = lclInfo(p2)) i->design.setWidth(160);
+        p2->resize(160, p2->height());
+    }
+    for (const char *rn : {"lblPlotFrequency", "lblPlotValue"}) {
+        if (auto *lbl = m_main->w<QLabel>(rn)) {
+            lbl->setFont(wisd::ui::tabularFont(lbl->font()));
+            lbl->setStyleSheet(QStringLiteral("color: #1f2328; font-weight: 500; padding-right: 6px;"));
+        }
+    }
+    if (auto *sh = dynamic_cast<LclShape *>(m_main->obj("Shape1"))) {
+        sh->brush = QColor(248, 249, 251);
+        sh->pen = QColor(223, 227, 232);
+    }
 
     m_plotFrame = new LclForm("TframePlotWindow", m_main->w<QWidget>("pnlPlotFrame"), this);
     m_manager = new LclForm("TframeProjectManager", m_main->w<QWidget>("pnlProjectManagerFrame"), this);
@@ -127,7 +127,7 @@ MainWindow::MainWindow() {
         btn->setObjectName(QStringLiteral("btnImportImage"));
         btn->flat = true;
         btn->setAutoRaise(true);
-        btn->setIconSize(QSize(32, 32));
+        btn->setIconSize(QSize(22, 22));
         btn->setDefaultAction(actImportImage);
         btn->setToolButtonStyle(Qt::ToolButtonIconOnly);
         auto *info = new LclInfo;
@@ -232,7 +232,10 @@ MainWindow::MainWindow() {
     auto link = [this](const char *item, QUrl url) {
         if (auto *a = qobject_cast<QAction *>(m_main->obj(item))) connect(a, &QAction::triggered, this, [url] { QDesktopServices::openUrl(url); });
     };
-    link("MenuItem29", QUrl::fromLocalFile(QCoreApplication::applicationDirPath() + "/../Resources/help/index.html"));
+    const QString appDir = QCoreApplication::applicationDirPath();
+    const QString winHelp = appDir + "/help/index.html";
+    const QString macHelp = appDir + "/../Resources/help/index.html";
+    link("MenuItem29", QUrl::fromLocalFile(QFileInfo::exists(winHelp) ? winHelp : macHelp));
     link("MenuItem31", QUrl("http://www.linearteam.org/"));
     link("MenuItem33", QUrl("http://www.facebook.com/WinISD/"));
     link("MenuItem35", QUrl("http://www.linearteam.org/winisd/donations"));

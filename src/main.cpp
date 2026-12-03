@@ -4,6 +4,7 @@
 #include "testhooks.h"
 #include "ui/drivereditor.h"
 #include "ui/projectdoc.h"
+#include "ui/theme.h"
 #include <QDir>
 #include <QApplication>
 #include <QTabWidget>
@@ -27,8 +28,9 @@ int main(int argc, char **argv) {
     app.setOrganizationName("LinearTeam");
     app.setWindowIcon(QIcon(":/images/helmholtz.png"));
     QFont f = app.font();
-    f.setPixelSize(11);  // SF at 11 px is about as wide as Segoe UI 9 pt, which the forms were laid out for
+    f.setPixelSize(12);
     app.setFont(f);
+    wisd::ui::applyAppTheme(app);
 
     AppEnv::get().init();
 

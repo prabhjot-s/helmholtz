@@ -1,5 +1,6 @@
 #include "unithelper.h"
 #include "../lcl.h"
+#include "theme.h"
 #include <QApplication>
 #include <QDir>
 #include <QEvent>
@@ -33,6 +34,8 @@ Quantity UnitHelper::quantityOf(QLineEdit *e) const {
 
 void UnitHelper::bind(QLineEdit *e, double *v, char *status, QLabel *label) {
     if (!e) return;
+    e->setAlignment(Qt::AlignRight);
+    e->setFont(wisd::ui::tabularFont(e->font()));
     m_pairs.push_back({e, v, Float, status, label});
     // OnExit: take the value (the original wires DoCalculateUnknowns / field handlers to OnExit)
     connect(e, &QLineEdit::editingFinished, this, [this, e] {
@@ -48,7 +51,11 @@ void UnitHelper::bind(QLineEdit *e, double *v, char *status, QLabel *label) {
     }
 }
 void UnitHelper::bindInt(QLineEdit *e, int *v) {
-    if (e) m_pairs.push_back({e, v, Int, nullptr, nullptr});
+    if (e) {
+        e->setAlignment(Qt::AlignRight);
+        e->setFont(wisd::ui::tabularFont(e->font()));
+        m_pairs.push_back({e, v, Int, nullptr, nullptr});
+    }
 }
 void UnitHelper::bindString(QLineEdit *e, std::string *v) {
     if (e) m_pairs.push_back({e, v, String, nullptr, nullptr});
@@ -126,12 +133,13 @@ void UnitHelper::refresh(bool force) {
         p.edit->setModified(false);
         p.edit->setCursorPosition(0);
     }
+    if (onRefreshed) onRefreshed();
 }
 
 void UnitHelper::updateUnitLabel(QLineEdit *e) {
     for (Pair &p : m_pairs)
         if (p.edit == e && p.label)
-            p.label->setText(QString::fromUtf8(unitDef(quantityOf(e), unitIndexFor(e->objectName())).name));
+            p.label->setText(wisd::ui::prettyUnit(QString::fromUtf8(unitDef(quantityOf(e), unitIndexFor(e->objectName())).name)));
 }
 void UnitHelper::updateUnitLabels() {
     for (Pair &p : m_pairs)

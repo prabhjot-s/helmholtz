@@ -2,6 +2,7 @@
 #include "../lcl.h"
 #include "../testhooks.h"
 #include "appenv.h"
+#include "theme.h"
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCoreApplication>
@@ -126,7 +127,10 @@ void show(QWidget *parent) {
         w->installEventFilter(keys);
         for (QWidget *c : w->findChildren<QWidget *>()) c->installEventFilter(keys);
         // 0x449330 TBXButton1Click: Close
-        QObject::connect(form->w<QAbstractButton>("TBXButton1"), &QAbstractButton::clicked, w, &QWidget::close);
+        if (auto *closeBtn = form->w<QAbstractButton>("TBXButton1")) {
+            wisd::ui::markPrimaryButton(closeBtn, true);
+            QObject::connect(closeBtn, &QAbstractButton::clicked, w, &QWidget::close);
+        }
         // 0x449340 TBXButton2Click
         QObject::connect(form->w<QAbstractButton>("TBXButton2"), &QAbstractButton::clicked, w,
                          [] { QDesktopServices::openUrl(QUrl("http://www.linearteam.org/winisd/donations")); });

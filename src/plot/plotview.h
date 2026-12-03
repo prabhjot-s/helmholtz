@@ -31,6 +31,7 @@ const std::vector<int> &plotTypeMenuOrder();
 
 // One curve = one open project with its "visible" flag set (TProject+0x28).
 struct PlotSeries {
+    QString name;               // project caption for legend
     int32_t color = 0x0000ff;   // TProject+0x58, Windows TColor (0x00BBGGRR)
     bool active = false;        // project index == TProjectManager+0x18 -> pen width 2, else 1;
                                 // also the project the mouse readout evaluates
@@ -119,6 +120,8 @@ private:
     void drawLabels(QPainter &p);             // 0x46c1b0
     void drawFrame(QPainter &p);              // 0x46c110
     void drawSeries(QPainter &p, const PlotSeries &s); // 0x46bb40
+    void drawLegendAndUnits(QPainter &p);
+    double yGridStep() const;
     void textOut(QPainter &p, int x, int y, const QString &s);
 
     Settings settings_;

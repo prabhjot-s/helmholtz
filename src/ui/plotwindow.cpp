@@ -1,6 +1,7 @@
 #include "plotwindow.h"
 #include "appenv.h"
 #include "projectdoc.h"
+#include "projectmanager.h"
 #include <QMouseEvent>
 #include <QPainter>
 #include <memory>
@@ -69,6 +70,7 @@ void PlotWindow::rebuildSeries() {
         auto sim = std::make_shared<Simulator>(op->p);
         sim->select(wisd::PlotType(type));
         PlotSeries s;
+        s.name = ProjectManagerFrame::caption(op);
         s.color = op->p.color;
         s.active = op == pj.active();
         s.visible = op->visible;

@@ -43,6 +43,7 @@ public:
     wisd::Quantity quantityOf(QLineEdit *e) const;
 
     std::function<void()> onEdited;
+    std::function<void()> onRefreshed;
 protected:
     bool eventFilter(QObject *o, QEvent *e) override;
 public:          // after a value was taken from an edit (OnExit)

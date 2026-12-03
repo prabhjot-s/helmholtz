@@ -5,6 +5,7 @@
 #include "../ocr/tsparser.h"
 #include "appenv.h"
 #include "newproject.h"
+#include "theme.h"
 #include <QApplication>
 #include <QCheckBox>
 #include <QClipboard>
@@ -398,6 +399,7 @@ ImageImportDialog::ImageImportDialog(QWidget *parent, const QImage &initialImage
     m_btnCreate->setObjectName(QStringLiteral("btnImportSaveRender"));
     m_btnCreate->setDefault(true);
     m_btnCreate->setEnabled(false);
+    wisd::ui::markPrimaryButton(m_btnCreate, true);
 
     bottom->addWidget(btnRecalc);
     bottom->addStretch();

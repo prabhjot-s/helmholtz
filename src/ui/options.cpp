@@ -3,6 +3,7 @@
 #include "../model/driver/units.h"
 #include "../testhooks.h"
 #include "appenv.h"
+#include "theme.h"
 #include "unithelper.h"
 #include <QAbstractButton>
 #include <QApplication>
@@ -62,7 +63,7 @@ public:
     }
     // 0x451410: unit name of a control
     static QString unitName(QWidget *w) {
-        return QString::fromUtf8(unitDef(tagOf(w), unitIndexFor(w->objectName())).name);
+        return wisd::ui::prettyUnit(QString::fromUtf8(unitDef(tagOf(w), unitIndexFor(w->objectName())).name));
     }
     // 0x4516e0: value in the current unit -> next unit (saved to unitindex.dat) -> re-shown; returns its name
     static QString cycleUnit(QWidget *w) {
@@ -73,7 +74,7 @@ public:
         unitIndex().set(w->objectName().toStdString(), int(q), u);   // 0x451490
         saveUnitIndex();
         setTextOf(w, QString::fromStdString(format(q, u, v)));
-        return QString::fromUtf8(unitDef(q, u).name);
+        return wisd::ui::prettyUnit(QString::fromUtf8(unitDef(q, u).name));
     }
 
     void unitCaptions();   // 0x4482f0
@@ -144,14 +145,20 @@ Options::Options(Settings *settings) : f(new LclForm("TfrmOptions", nullptr, thi
         lbl("lblVelocityScale")->setText(kScaling[s->VelocityScaling].name);
     });
 
-    // colour panels: ColorDialog1.Execute, then panel.Color := ColorDialog1.Color (0x448090..0x4481d0)
+    // colour panels: render a clean rounded color preview swatch (with adaptive contrast or subtle border)
+    // and dynamic contrast text so black "Change" text is never painted on a black swatch.
     for (const char *n : {"color0dB", "color3dB", "colorOther", "colorBack", "colorLabel", "colorXmaxLine"}) {
         auto *p = f->w<LclPanel>(n);
+        p->setFrameStyle(QFrame::Box | QFrame::Plain);
+        p->caption = QStringLiteral("Change…");
         onClick(p, [this, p] {
-            QColor c = QColorDialog::getColor(dialogColor, win, QString());
+            QColor c = QColorDialog::getColor(p->fill.isValid() ? p->fill : dialogColor, win,
+                                              QStringLiteral("Choose Color"),
+                                              QColorDialog::DontUseNativeDialog);
             if (!c.isValid()) return;
             dialogColor = c;
             p->fill = c;
+            p->captionColor = (qGray(c.rgb()) < 140) ? QColor(255, 255, 255) : QColor(31, 35, 40);
             p->update();
         });
     }
@@ -166,9 +173,13 @@ Options::Options(Settings *settings) : f(new LclForm("TfrmOptions", nullptr, thi
     ed("edTemperature")->installEventFilter(this);   // OnExit 0x448e20
     ed("edHumidy")->installEventFilter(this);        // OnExit 0x448d60
 
+    wisd::ui::markPrimaryButton(f->w<QAbstractButton>("Button2"), true);
     connect(f->w<QAbstractButton>("Button2"), &QAbstractButton::clicked, this, [this] { ok(); });     // OK
     connect(f->w<QAbstractButton>("Button1"), &QAbstractButton::clicked, this, [this] { close(); });  // 0x447c10 Cancel
-    connect(f->w<QAbstractButton>("Button3"), &QAbstractButton::clicked, this, [this] { resetMetric(); });
+    if (auto *b3 = f->w<QAbstractButton>("Button3")) {
+        b3->setText(QStringLiteral("Reset to Metric (L, mm, ...)"));
+        connect(b3, &QAbstractButton::clicked, this, [this] { resetMetric(); });
+    }
     win->installEventFilter(this);
     for (QWidget *c : win->findChildren<QWidget *>()) if (!c->property("optClick").toBool()) c->installEventFilter(this);
 
@@ -255,7 +266,13 @@ void Options::fill() {
     putUnit(ed("edVelocityEnd"), l.VelocityEnd);
     ed("edUserName")->setText(s->UserName);
     const Colors &c = s->PlotColors;
-    auto col = [this](const char *n, int32_t v) { auto *p = f->w<LclPanel>(n); p->fill = fromTColor(v); p->update(); };
+    auto col = [this](const char *n, int32_t v) {
+        auto *p = f->w<LclPanel>(n);
+        QColor c = fromTColor(v);
+        p->fill = c;
+        p->captionColor = (qGray(c.rgb()) < 140) ? QColor(255, 255, 255) : QColor(31, 35, 40);
+        p->update();
+    };
     col("color0dB", c.Line0dB);
     col("color3dB", c.Line3dB);
     col("colorXmaxLine", c.LineXmax);

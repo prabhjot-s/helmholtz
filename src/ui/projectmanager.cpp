@@ -1,19 +1,38 @@
 #include "projectmanager.h"
 #include "projectdoc.h"
+#include "theme.h"
 #include <QApplication>
 #include <QCheckBox>
+#include <QColorDialog>
 #include <QFileInfo>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyledItemDelegate>
+#include <QTimer>
+#include <functional>
 
 namespace {
+QRect colorDotRectFor(const QStyleOptionViewItem &opt, const QStyle *style) {
+  QRect tr = style->subElementRect(QStyle::SE_ItemViewItemText, &opt, opt.widget);
+  int sz = 12;
+  return QRect(tr.left() + 2, tr.center().y() - sz / 2, sz, sz);
+}
+
 class ProjectCheckDelegate : public QStyledItemDelegate {
 public:
   using QStyledItemDelegate::QStyledItemDelegate;
+  std::function<void(int row)> onColorDotClicked;
+
+  QSize sizeHint(const QStyleOptionViewItem &option,
+                 const QModelIndex &index) const override {
+    QSize s = QStyledItemDelegate::sizeHint(option, index);
+    s.setHeight(qMax(s.height(), 26));
+    return s;
+  }
 
   void paint(QPainter *painter, const QStyleOptionViewItem &option,
              const QModelIndex &index) const override {
@@ -53,15 +72,51 @@ public:
     }
 
     QRect tr = style->subElementRect(QStyle::SE_ItemViewItemText, &opt, opt.widget);
+    QColor dotCol = index.data(Qt::UserRole + 1).value<QColor>();
+    int textLeftOffset = 0;
+    if (dotCol.isValid()) {
+      QRect dr = colorDotRectFor(opt, style);
+      painter->setRenderHint(QPainter::Antialiasing, true);
+      bool selected = (opt.state & QStyle::State_Selected);
+      painter->setPen(QPen(selected ? QColor(255, 255, 255, 220) : QColor(0, 0, 0, 50), 1.0));
+      painter->setBrush(dotCol);
+      painter->drawEllipse(QRectF(dr));
+      painter->setRenderHint(QPainter::Antialiasing, false);
+      textLeftOffset = dr.width() + 7;
+    }
+
+    QRect textRect = tr.adjusted(textLeftOffset, 0, -4, 0);
     QPalette::ColorGroup cg = (opt.state & QStyle::State_Enabled) ? QPalette::Normal : QPalette::Disabled;
     if (cg == QPalette::Normal && !(opt.state & QStyle::State_Active))
       cg = QPalette::Inactive;
     QColor tc = opt.palette.color(cg, (opt.state & QStyle::State_Selected) ? QPalette::HighlightedText : QPalette::Text);
     painter->setFont(opt.font);
     painter->setPen(tc);
-    QString elided = opt.fontMetrics.elidedText(opt.text, opt.textElideMode, tr.width());
-    painter->drawText(tr, Qt::AlignVCenter | Qt::AlignLeft, elided);
+    QString elided = opt.fontMetrics.elidedText(opt.text, opt.textElideMode, textRect.width());
+    painter->drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft, elided);
     painter->restore();
+  }
+
+  bool editorEvent(QEvent *event, QAbstractItemModel *model,
+                   const QStyleOptionViewItem &option, const QModelIndex &index) override {
+    if (event->type() == QEvent::MouseButtonRelease) {
+      auto *me = static_cast<QMouseEvent *>(event);
+      if (me->button() == Qt::LeftButton && index.data(Qt::UserRole + 1).value<QColor>().isValid()) {
+        QStyleOptionViewItem opt(option);
+        initStyleOption(&opt, index);
+        const QStyle *style = opt.widget ? opt.widget->style() : QApplication::style();
+        QRect dr = colorDotRectFor(opt, style).adjusted(-5, -5, 5, 5);
+        if (dr.contains(me->position().toPoint())) {
+          int row = index.row();
+          if (onColorDotClicked) {
+            QTimer::singleShot(0, opt.widget ? const_cast<QWidget *>(opt.widget) : nullptr,
+                               [cb = onColorDotClicked, row] { cb(row); });
+          }
+          return true;
+        }
+      }
+    }
+    return QStyledItemDelegate::editorEvent(event, model, option, index);
   }
 };
 } // namespace
@@ -77,7 +132,28 @@ QString ProjectManagerFrame::caption(const OpenProject *p) {
 ProjectManagerFrame::ProjectManagerFrame(LclForm *frame)
     : QObject(frame), m_frame(frame) {
   m_list = frame->w<QListWidget>("lbProjects");
-  m_list->setItemDelegate(new ProjectCheckDelegate(m_list));
+  auto pickRowColor = [this](int row) {
+    auto &all = Projects::get().all();
+    if (row < 0 || row >= int(all.size())) return;
+    OpenProject *p = all[size_t(row)].get();
+    QColor chosen = QColorDialog::getColor(p->color(), m_list->window(),
+                                           QStringLiteral("Choose Curve Color"),
+                                           QColorDialog::DontUseNativeDialog);
+    if (chosen.isValid()) {
+      p->setColor(chosen);
+      Projects::get().touch(p, true);
+    }
+  };
+  auto *del = new ProjectCheckDelegate(m_list);
+  del->onColorDotClicked = pickRowColor;
+  m_list->setItemDelegate(del);
+  if (QMenu *pop = frame->menu("popProject")) {
+    pop->addSeparator();
+    auto *actColor = pop->addAction(QStringLiteral("Change color…"));
+    connect(actColor, &QAction::triggered, this, [this, pickRowColor] {
+      pickRowColor(m_list->currentRow());
+    });
+  }
   auto &pj = Projects::get();
   connect(&pj, &Projects::listChanged, this, &ProjectManagerFrame::refresh);
   connect(&pj, &Projects::activeChanged, this, &ProjectManagerFrame::refresh);
@@ -131,6 +207,8 @@ ProjectManagerFrame::ProjectManagerFrame(LclForm *frame)
   // signal generator (0x467cf0 / 0x467d80)
   auto *chk = frame->w<QCheckBox>("chkSignalActive");
   auto *ed = frame->w<QLineEdit>("edFrequency");
+  ed->setAlignment(Qt::AlignRight);
+  ed->setFont(wisd::ui::tabularFont(ed->font()));
   connect(chk, &QCheckBox::toggled, this, [this, chk, ed](bool on) {
     if (on && !m_asked) {
       m_asked = true;
@@ -174,6 +252,9 @@ void ProjectManagerFrame::refresh() {
       Qt::CheckState want = all[size_t(i)]->visible ? Qt::Checked : Qt::Unchecked;
       if (it->checkState() != want)
         it->setCheckState(want);
+      QColor col = all[size_t(i)]->color();
+      if (it->data(Qt::UserRole + 1).value<QColor>() != col)
+        it->setData(Qt::UserRole + 1, col);
       if (all[size_t(i)].get() == pj.active() && m_list->currentItem() != it)
         m_list->setCurrentItem(it);
     }
@@ -183,6 +264,7 @@ void ProjectManagerFrame::refresh() {
       auto *it = new QListWidgetItem(caption(p.get()), m_list);
       it->setFlags(it->flags() | Qt::ItemIsUserCheckable);
       it->setCheckState(p->visible ? Qt::Checked : Qt::Unchecked);
+      it->setData(Qt::UserRole + 1, p->color());
       if (p.get() == pj.active())
         m_list->setCurrentItem(it);
     }

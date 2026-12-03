@@ -271,6 +271,8 @@ QWidget *imageImportTest() {
     main->activateWindow();
 
     auto *sr = new StepRunner;
+    QString shotDir = qEnvironmentVariable("WINISD_SHOTDIR");
+    if (!shotDir.isEmpty()) QDir().mkpath(shotDir);
 
     // Step 0: click toolbar button (queued so exec() doesn't block tick)
     sr->steps.push_back([main] {
@@ -283,11 +285,12 @@ QWidget *imageImportTest() {
     });
 
     // Step 1: verify ImageImportDialog opened and click Upload Image...
-    sr->steps.push_back([] {
+    sr->steps.push_back([shotDir] {
         QWidget *modal = QApplication::activeModalWidget();
         auto *btnUp = modal ? modal->findChild<QPushButton *>("btnUploadImage") : nullptr;
         if (!btnUp) return false;
         chk(true, "ImageImportDialog opened with Upload button");
+        if (!shotDir.isEmpty()) modal->grab().save(shotDir + "/image_import_empty.png");
         QPointer<QPushButton> pUp(btnUp);
         QTimer::singleShot(0, qApp, [pUp] { if (pUp) QTest::mouseClick(pUp, Qt::LeftButton); });
         return true;
@@ -316,7 +319,7 @@ QWidget *imageImportTest() {
     });
 
     // Step 3: wait for QFileDialog to close and OCR fields to populate, then click Save & Render
-    sr->steps.push_back([] {
+    sr->steps.push_back([shotDir] {
         if (qobject_cast<QFileDialog *>(QApplication::activeModalWidget())) return false;
         QWidget *modal = QApplication::activeModalWidget();
         auto *edName = modal ? modal->findChild<QLineEdit *>("edImportProjectName") : nullptr;
@@ -328,15 +331,16 @@ QWidget *imageImportTest() {
         chk(edFs && edFs->text().startsWith(QStringLiteral("23.5")),
             QString("Dialog populated Fs: %1").arg(edFs ? edFs->text() : QString()));
         chk(btnSave && btnSave->isEnabled(), "Save & Render button enabled");
+        if (!shotDir.isEmpty()) modal->grab().save(shotDir + "/image_import_populated.png");
         if (btnSave) {
             QPointer<QPushButton> pSave(btnSave);
-            QTimer::singleShot(0, qApp, [pSave] { if (pSave) QTest::mouseClick(pSave, Qt::LeftButton); });
+            QTimer::singleShot(50, qApp, [pSave] { if (pSave) QTest::mouseClick(pSave, Qt::LeftButton); });
         }
         return true;
     });
 
     // Step 4: verify project created, auto-saved (.wpr + .wdr), and rendered on pboxPlot
-    sr->steps.push_back([main, tmp] {
+    sr->steps.push_back([main, tmp, shotDir] {
         if (QApplication::activeModalWidget()) return false;
         auto &all = Projects::get().all();
         chk(all.size() == 1, QString("Projects list has %1 project").arg(all.size()));
@@ -421,6 +425,7 @@ QWidget *imageImportTest() {
                     QApplication::processEvents();
                     chk(lb->item(1)->checkState() == Qt::Checked && Projects::get().all()[1]->visible,
                         "Clicking checkbox on 2nd item re-ticks it");
+                    if (!shotDir.isEmpty()) main->grab().save(shotDir + "/main_two_projects_crosshair.png");
                 }
             }
         }
