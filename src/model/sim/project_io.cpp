@@ -104,13 +104,22 @@ std::string bstr(bool b) { return b ? "1" : "0"; }
 // TDateTime <-> "yyyymmdd" (0x452c70 / 0x452b80)
 double encodeDate(int y, int m, int d) {
     std::tm t{}; t.tm_year = y - 1900; t.tm_mon = m - 1; t.tm_mday = d; t.tm_hour = 12;
+#ifdef _WIN32
+    std::time_t tt = _mkgmtime(&t);
+#else
     std::time_t tt = timegm(&t);
+#endif
     return std::floor(tt / 86400.0) + 25569.0;
 }
 double now() { return std::time(nullptr) / 86400.0 + 25569.0; }
 std::string dateStr(double dt) {
     std::time_t tt = (std::time_t)std::llround((std::floor(dt) - 25569.0) * 86400.0);
-    std::tm t{}; gmtime_r(&tt, &t);
+    std::tm t{};
+#ifdef _WIN32
+    gmtime_s(&t, &tt);
+#else
+    gmtime_r(&tt, &t);
+#endif
     char b[16]; std::snprintf(b, sizeof b, "%04d%02d%02d", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday);
     return b;
 }
