@@ -7,10 +7,12 @@
 #include "../model/filters/ui/filtereditor.h"
 #include "../testhooks.h"
 #include "appenv.h"
+#include "boxsimulator.h"
 #include "drivereditor.h"
 #include "theme.h"
 #include <QAbstractButton>
 #include <QApplication>
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QComboBox>
@@ -26,9 +28,11 @@
 #include <QMessageBox>
 #include <QMouseEvent>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QRadioButton>
 #include <QTabBar>
 #include <QTabWidget>
+#include <array>
 #include <cmath>
 #include <functional>
 
@@ -148,15 +152,70 @@ ProjectFrame::ProjectFrame(LclForm *frame, QObject *parent) : QObject(parent), m
 
     // Selector buttons -> pages (0x4678e0.. / 0x465d10 / 0x465d30); pgTabsPageChanged 0x466670 back.
     auto *tabs = w<QTabWidget>("pgTabs");
-    const char *btns[8] = {"btnDriver", "btnPassiveRadiator", "btnBox", "btnVents", "btnSignal", "btnFilters", "btnAdvanced", "btnProject"};
-    const char *pages[8] = {"tabDriver", "tabPassiveRadiator", "tabBox", "tabVents", "tabSignal", "tabFilter", "tabAdvanced", "tabProject"};
-    for (int i = 0; i < 8; ++i) {
-        QWidget *page = w<QWidget>(pages[i]);
-        connect(w<QAbstractButton>(btns[i]), &QAbstractButton::clicked, this, [tabs, page] { tabs->setCurrentWidget(page); });
+    m_boxSim = new BoxSimulatorWidget(tabs);
+    m_boxSim->setObjectName(QStringLiteral("tabBoxSimulator"));
+    tabs->addTab(m_boxSim, QStringLiteral("Box Simulator"));
+    m_boxSim->onApplyVent = [this](int shape, int num, double dia1M, double dia2M) {
+        if (!m_p) return;
+        Box &b = m_p->p.box;
+        b.rearVent.shape = shape;
+        b.rearVent.num = qMax(1, num);
+        b.rearVent.dia1 = dia1M;
+        b.rearVent.dia2 = (shape == 1) ? dia1M : dia2M;
+        b.rearVent.length = 0.0;
+        setVisible(w<QWidget>("lblRMul"), shape == 2);
+        setVisible(w<QWidget>("RSDia2"), shape == 2);
+        setShape("RShape", shape == 1);
+        m_p->p.updateVents();
+        m_updating = true;
+        if (auto *rsv = w<QComboBox>("RSVents"))
+            rsv->setCurrentIndex(qBound(0, b.rearVent.num - 1, rsv->count() - 1));
+        if (m_units) m_units->refresh(true);
+        m_updating = false;
+        placeUnitLabel("lblRsDia", shape == 2 ? "RSDia2" : "RSDia");
+        replot(true);
+    };
+
+    LclToolButton *btnSim = nullptr;
+    if (auto *sel = qobject_cast<LclPanel *>(m_f->obj("pnlSelector"))) {
+        btnSim = new LclToolButton(sel);
+        btnSim->setObjectName(QStringLiteral("btnBoxSimulator"));
+        btnSim->setText(QStringLiteral("Box Simulator"));
+        btnSim->setToolButtonStyle(Qt::ToolButtonTextOnly);
+        btnSim->flat = true;
+        btnSim->setAutoRaise(true);
+        btnSim->setCheckable(true);
+        if (auto *bd = qobject_cast<QAbstractButton *>(m_f->obj("btnDriver")); bd && bd->group())
+            bd->group()->addButton(btnSim);
+        auto *si = new LclInfo;
+        si->design = QRect(2, 170, 90, 21);
+        si->align = QStringLiteral("alTop");
+        btnSim->setProperty("lclInfo", QVariant::fromValue<void *>(si));
+        sel->relayout();
     }
-    connect(tabs, &QTabWidget::currentChanged, this, [this](int i) {   // 0x466670 (by TabIndex)
-        static const char *b[8] = {"btnDriver", "btnPassiveRadiator", "btnBox", "btnVents", "btnSignal", "btnFilters", "btnAdvanced", "btnProject"};
-        if (i >= 0 && i < 8) w<QAbstractButton>(b[i])->setChecked(true);
+
+    std::array<QPointer<QAbstractButton>, 9> selBtns = {
+        w<QAbstractButton>("btnDriver"), w<QAbstractButton>("btnPassiveRadiator"),
+        w<QAbstractButton>("btnBox"), w<QAbstractButton>("btnVents"),
+        w<QAbstractButton>("btnSignal"), w<QAbstractButton>("btnFilters"),
+        w<QAbstractButton>("btnAdvanced"), w<QAbstractButton>("btnProject"),
+        btnSim
+    };
+    std::array<QWidget *, 9> tabPages = {
+        w<QWidget>("tabDriver"), w<QWidget>("tabPassiveRadiator"),
+        w<QWidget>("tabBox"), w<QWidget>("tabVents"),
+        w<QWidget>("tabSignal"), w<QWidget>("tabFilter"),
+        w<QWidget>("tabAdvanced"), w<QWidget>("tabProject"),
+        m_boxSim
+    };
+    for (int i = 0; i < 9; ++i) {
+        if (selBtns[i] && tabPages[i]) {
+            QWidget *page = tabPages[i];
+            connect(selBtns[i], &QAbstractButton::clicked, this, [tabs, page] { tabs->setCurrentWidget(page); });
+        }
+    }
+    connect(tabs, &QTabWidget::currentChanged, this, [selBtns](int i) {   // 0x466670 (by TabIndex)
+        if (i >= 0 && i < 9 && selBtns[i]) selBtns[i]->setChecked(true);
     });
 
     // Box tab
@@ -194,6 +253,14 @@ ProjectFrame::ProjectFrame(LclForm *frame, QObject *parent) : QObject(parent), m
                             ki->design.setWidth(qMax(ki->design.width(), 68));
                         if (kw->objectName() == QLatin1String("lblRsDia") || kw->objectName() == QLatin1String("lblFsDia") ||
                             kw->objectName() == QLatin1String("lblIsDia"))
+                            ki->design.moveLeft(ki->design.left() + 10);
+                        if (kw->objectName() == QLatin1String("eRVent1stRes") ||
+                            kw->objectName() == QLatin1String("eFVent1stRes") ||
+                            kw->objectName() == QLatin1String("eIVent1stRes"))
+                            ki->design.setWidth(ki->design.width() + 10);
+                        if (kw->objectName() == QLatin1String("lblRVent1stRes") ||
+                            kw->objectName() == QLatin1String("lblFVent1stRes") ||
+                            kw->objectName() == QLatin1String("lblIVent1stRes"))
                             ki->design.moveLeft(ki->design.left() + 10);
                     }
                 }
@@ -317,6 +384,7 @@ void ProjectFrame::show(OpenProject *p) {
     if (!p) {
         setVisible(w<QWidget>("pnlSelector"), false);
         tabs->setCurrentWidget(w<QWidget>("tabNoProject"));
+        if (m_boxSim) m_boxSim->refreshFromProject(nullptr);
         return;                             // (+0x720 stays set, as in the original)
     }
     setVisible(w<QWidget>("pnlSelector"), true);
@@ -333,6 +401,7 @@ void ProjectFrame::show(OpenProject *p) {
     updateVents();                          // 0x465120
     replot();                               // 0x463e10
     m_updating = false;
+    if (m_boxSim) m_boxSim->refreshFromProject(m_p);
 }
 
 // 0x465560 (TUnitHelper part): a new helper, every edit bound to its project field
@@ -675,6 +744,7 @@ void ProjectFrame::replot(bool modified) {
     if (!m_p) return;
     Projects::get().touch(m_p, modified);
     derivedValues();
+    if (!m_updating && m_boxSim) m_boxSim->refreshFromProject(m_p);
 }
 
 // 0x466970: the simulation's callback for the active project

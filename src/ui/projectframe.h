@@ -11,6 +11,7 @@ class QLineEdit;
 class QLabel;
 class QComboBox;
 class QMenu;
+class BoxSimulatorWidget;
 
 class ProjectFrame : public QObject {
     Q_OBJECT
@@ -82,4 +83,5 @@ private:
     QLineEdit *m_feVolumeAlt = nullptr;
     QLabel *m_lblReVolumeAlt = nullptr;
     QLabel *m_lblFeVolumeAlt = nullptr;
+    BoxSimulatorWidget *m_boxSim = nullptr;
 };

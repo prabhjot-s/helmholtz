@@ -60,7 +60,7 @@ MainWindow::MainWindow() {
     QWidget *r = m_main->root();
     r->setParent(this);
     setWindowTitle(QStringLiteral("Helmholtz"));
-    resize(1120, 760);
+    resize(1140, 780);
     setAcceptDrops(true);   // AllowDropFiles
 
     // Widen the Projects sidebar so full driver/project names don't clip, and keep it resizable
@@ -68,6 +68,10 @@ MainWindow::MainWindow() {
         pmPanel->setMinimumWidth(195);
         pmPanel->resize(235, pmPanel->height());
         if (LclInfo *i = lclInfo(pmPanel)) i->design.setWidth(235);
+    }
+    if (auto *pfPanel = m_main->w<QWidget>("pnlProjectFrame")) {
+        if (LclInfo *i = lclInfo(pfPanel)) i->design.setHeight(262);
+        pfPanel->resize(pfPanel->width(), 262);
     }
     // Style the top-right cursor readout badge with tabular numerals and subtle pill backing
     if (auto *p2 = m_main->w<LclPanel>("Panel2")) {

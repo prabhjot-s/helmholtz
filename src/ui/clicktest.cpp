@@ -221,6 +221,27 @@ QWidget *clickthrough() {
         return true;
     });
     r->add("vents tab", [=] { return r->click("btnVents"); });
+    r->add("box simulator tab", [=] { return r->click("btnBoxSimulator"); });
+    r->add("box simulator apply vents", [=] {
+        auto *bs = r->find<QAbstractButton>("btnApplySquareVent");
+        auto *br = r->find<QAbstractButton>("btnApplyRoundVent");
+        if (!bs || !br) return false;
+        r->check(bs->isEnabled() && br->isEnabled(), "Box Simulator suggests practical Round & Square vents");
+        bs->click();
+        OpenProject *p = Projects::get().active();
+        r->check(p && p->p.box.rearVent.shape == 2 && p->p.box.rearVent.length >= 0.04 && p->p.box.rearVent.length <= 0.85,
+                 QString("applied Square vent: %1 x %2 cm, L = %3 cm")
+                     .arg(p ? p->p.box.rearVent.dia1 * 100.0 : 0, 0, 'f', 1)
+                     .arg(p ? p->p.box.rearVent.dia2 * 100.0 : 0, 0, 'f', 1)
+                     .arg(p ? p->p.box.rearVent.length * 100.0 : 0, 0, 'f', 1));
+        br->click();
+        r->check(p && p->p.box.rearVent.shape == 1 && p->p.box.rearVent.length >= 0.04 && p->p.box.rearVent.length <= 0.85,
+                 QString("applied Round vent: %1 x Ø%2 cm, L = %3 cm")
+                     .arg(p ? p->p.box.rearVent.num : 0)
+                     .arg(p ? p->p.box.rearVent.dia1 * 100.0 : 0, 0, 'f', 1)
+                     .arg(p ? p->p.box.rearVent.length * 100.0 : 0, 0, 'f', 1));
+        return true;
+    });
     // every graph type
     r->add("graph types", [=] {
         QMenu *m = r->main->findChild<QMenu *>("popPlotType");
@@ -340,6 +361,7 @@ QWidget *clickthrough() {
     r->add("driver editor: load dialog", [=] { return r->fileDialog(AppEnv::get().driversDir + "/JL Audio 12W4-D4.wdr"); });
     r->add("driver editor: values", [=] {
         if (qobject_cast<QFileDialog *>(QApplication::activeModalWidget())) return false;
+        QApplication::processEvents();
         auto *fs = r->find<QLineEdit>("edBrand");
         r->check(fs && fs->text() == "JL Audio", "brand shown: " + (fs ? fs->text() : QString()));
         return true;

@@ -158,7 +158,11 @@ double nowDateTime()
 {
     std::time_t t = std::time(nullptr);
     std::tm lt{};
+#ifdef _WIN32
+    localtime_s(&lt, &t);
+#else
     localtime_r(&t, &lt);
+#endif
     return encodeDate(lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday) +
            (lt.tm_hour * 3600 + lt.tm_min * 60 + lt.tm_sec) / 86400.0;
 }
